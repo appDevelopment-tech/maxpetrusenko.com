@@ -41,3 +41,7 @@ jobs:
       - run: npx playwright install chromium --with-deps
       # lint + build + unit tests + ui scan + structured-data contract
       - run: npm run verify:predeploy
+        env:
+          # verify-predeploy.mjs only checks that a Cloudflare token is present (deploy preflight);
+          # CI never deploys, so a placeholder satisfies it. The real token lives in the deploy workflow.
+          CLOUDFLARE_API_TOKEN: ci-placeholder-not-a-secret
