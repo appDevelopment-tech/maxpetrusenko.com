@@ -12,6 +12,9 @@ export const metadata = generateMetadata({
   ogType: "website",
   canonical: absoluteUrl(`/${config.slug}`),
   keywords: config.keywords,
+  // GSC: crawled, currently not indexed. The page is self-published testimonials on a thin branded shell, so keep it
+  // out of the index and out of the sitemap rather than keep resubmitting it.
+  noindex: true,
 });
 
 export default function MaxPetrusenkoReviewsPage() {

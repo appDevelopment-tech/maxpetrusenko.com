@@ -1,3 +1,4 @@
+import { isPrunedPath } from "@/lib/seo/pruned-posts";
 import { MEDIUM_RSS_URL } from "@/config/site";
 import { parseMediumRSS } from "@/lib/api/medium";
 import {
@@ -158,7 +159,9 @@ const LOCAL_ARTICLES_RAW: Article[] = [
   ...EXPANSION_ARTICLES,
 ];
 
-const LOCAL_ARTICLES: Article[] = filterByPublishDate(LOCAL_ARTICLES_RAW);
+const LOCAL_ARTICLES: Article[] = filterByPublishDate(LOCAL_ARTICLES_RAW).filter(
+  (article) => !isPrunedPath(article.link)
+);
 
 export function getLocalArticles(): Article[] {
   return LOCAL_ARTICLES;
