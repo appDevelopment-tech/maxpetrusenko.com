@@ -1,24 +1,29 @@
-import { Cormorant_Garamond, DM_Sans, Epilogue } from "next/font/google";
+import localFont from "next/font/local";
 
-export const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Self-hosted (variable woff2, latin subset, from Google Fonts, OFL). next/font/google fetched
+// the CSS at build time, which flaked in CI/deploy; local files remove that network dependency.
+export const cormorant = localFont({
+  src: "./fonts-files/CormorantGaramond-latin-variable.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   variable: "--font-serif",
   preload: true,
 });
 
-export const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+export const dmSans = localFont({
+  src: "./fonts-files/DMSans-latin-variable.woff2",
+  weight: "100 1000",
+  style: "normal",
   display: "swap",
   variable: "--font-sans",
   preload: true,
 });
 
-export const epilogue = Epilogue({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+export const epilogue = localFont({
+  src: "./fonts-files/Epilogue-latin-variable.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-display",
   preload: true,
