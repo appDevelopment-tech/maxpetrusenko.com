@@ -115,9 +115,7 @@ npm run preview
 npm run deploy
 ```
 
-GitHub also has a manual fallback workflow named `Cloudflare Pages Fallback Deploy`.
-Use it from the Actions tab when Cloudflare's Git-triggered production deploy misses a commit.
-It is intentionally `workflow_dispatch` only so it does not create duplicate production deploys while Git integration remains enabled.
+Production deploys run from GitHub Actions (`Deploy to Cloudflare Pages`, `.github/workflows/cloudflare-pages-deploy.yml`) on every push to `main`, followed by a live SEO check. The Cloudflare Pages project has no Git source connected, so there is no duplicate-deploy risk; do not connect one without removing this workflow. The same workflow can be dispatched by hand from the Actions tab.
 
 #### Setup Steps:
 

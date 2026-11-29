@@ -1,13 +1,19 @@
-name: Cloudflare Pages Fallback Deploy
+name: Deploy to Cloudflare Pages
+
+# Cloudflare Pages has no Git source connected (checked 2026-11-29 via the Pages API: source is
+# null, every deployment is ad_hoc), so this workflow is the only production deploy path.
+# It runs on every push to main and can still be dispatched by hand.
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages-fallback-deploy
+  group: cloudflare-pages-deploy
   cancel-in-progress: false
 
 jobs:
@@ -103,3 +109,18 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         run: npx wrangler pages deploy .vercel/output/static --project-name=maxpetrusenko-nextjs --branch=main
+
+  live-check:
+    name: Live site SEO check (post-deploy)
+    needs: [deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SEO indexing gate (live mode)
+        run: |
+          python3 .github/scripts/web-seo-check.py \
+            --url https://www.maxpetrusenko.com \
+            --delay 0.3 \
+            --max 60 \
+            --json /tmp/seo-live-report.json
