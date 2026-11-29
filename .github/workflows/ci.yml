@@ -1,0 +1,47 @@
+name: CI
+
+# Standard website CI (cookbook: manager brain/shared/rules/build-test-ci.md, "Website CI/CD standard").
+# Required check on main: "Build and test". Not path-filtered on purpose: a required check that
+# only runs on matching paths blocks every PR it skips. The SEO/AEO half is
+# "SEO Indexing Gate / Local build SEO check (pre-deploy)".
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build and test
+    # Pinned: ubuntu-latest moved to 26.04, which breaks Playwright system deps.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: nextjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: nextjs/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      # lint + build + unit tests + ui scan + structured-data contract
+      - run: npm run verify:predeploy
+        env:
+          # verify-predeploy.mjs only checks that a Cloudflare token is present (deploy preflight);
+          # CI never deploys, so a placeholder satisfies it. The real token lives in the deploy workflow.
+          CLOUDFLARE_API_TOKEN: ci-placeholder-not-a-secret

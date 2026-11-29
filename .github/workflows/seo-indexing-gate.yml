@@ -76,7 +76,7 @@ jobs:
     # A weekly crawl has nothing to prove about a fresh build; skip the (slow) build job on the
     # cron so the scheduled run is only the live verification.
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -218,7 +218,7 @@ jobs:
   live-check:
     name: Live site SEO check (post-deploy)
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout
