@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
+import { prunedDecision } from "@/lib/seo/pruned-posts";
 
 const PRIMARY_HOST = "www.maxpetrusenko.com";
 const BARE_HOST = "maxpetrusenko.com";
@@ -100,6 +101,21 @@ export function middleware(request: NextRequest) {
   // so a stale inbound link can never be bounced into a live page.
   if (isGonePath(nextUrl.pathname)) {
     return goneResponse();
+  }
+
+  // Pruned thin/old posts: 410, or a 301 to the best related live page (lib/seo/pruned-posts-data.ts).
+  const pruned = prunedDecision(nextUrl.pathname);
+  if (pruned?.type === "gone") {
+    return goneResponse();
+  }
+  if (pruned?.type === "redirect") {
+    const url = nextUrl.clone();
+    url.hostname = PRIMARY_HOST;
+    url.protocol = "https:";
+    url.port = "";
+    url.pathname = pruned.to;
+    url.search = "";
+    return NextResponse.redirect(url, 301);
   }
 
   if (hostname === BARE_HOST || (hostname === PRIMARY_HOST && needsHttps)) {

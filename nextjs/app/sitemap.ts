@@ -90,6 +90,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const article of articles) {
     const articleLastModified = getValidDate(article.publishedAt) ?? latestArticleDate;
 
+    // Tag pages are only listed for tags backed by local articles: Medium-only tags come and go with the RSS
+    // fetch, and those tag URLs answered 308/503/404 in the sitemap.
+    if (!article.link.startsWith("/")) continue;
+
     for (const tag of article.tags) {
       const slug = tagToSlug(tag);
       if (!slug) continue;
@@ -265,12 +269,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/max-petrusenko-reviews`,
-      lastModified: await getRouteLastModified(appDir, "/max-petrusenko-reviews", fallbackLastModified),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
+    // /max-petrusenko-reviews is noindex (GSC: crawled, not indexed; thin self-reviewed testimonials), so it stays out of the sitemap.
     {
       url: `${baseUrl}/ai-consulting-reddit`,
       lastModified: await getRouteLastModified(appDir, "/ai-consulting-reddit", fallbackLastModified),
