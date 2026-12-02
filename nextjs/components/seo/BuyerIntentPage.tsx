@@ -121,6 +121,13 @@ export function BuyerIntentPage({ slug }: { slug: string }) {
         <nav aria-label="Related" className="mt-14">
           <h2 className="font-serif text-xl font-semibold text-[var(--ink)]">Related</h2>
           <ul className="mt-3 space-y-1">
+            {isSiteFlagOn(FLAG.hubs) && (
+              <li>
+                <Link className="text-[var(--accent-tech)] underline" href="/services">
+                  All AI automation services
+                </Link>
+              </li>
+            )}
             {page.related.map((r) => (
               <li key={r.href}>
                 <Link className="text-[var(--accent-tech)] underline" href={r.href}>
