@@ -5,14 +5,14 @@ import Image from "next/image";
 import { generateMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { generateTechArticleSchema, generateBreadcrumbSchema } from "@/lib/seo/structured-data";
-import { ApiProviderComparison } from "@/components/seo/ApiProviderComparison";
+import { OpenAiApiBestPractices } from "@/components/seo/OpenAiApiBestPractices";
 import { RelatedReading } from "@/components/articles/RelatedReading";
 
 const ARTICLE_PATH = "/tech/articles/chatgpt-api-integration";
 
 export const metadata = generateMetadata({
   title: "ChatGPT API Integration Best Practices",
-  description: "Complete guide to integrating ChatGPT API into your products. Learn authentication, prompt engineering, function calling, RAG implementation, fine-tuning, and production considerations.",
+  description: "OpenAI API best practices: a complete guide to integrating the ChatGPT API into your products. Learn authentication, prompt engineering, function calling, RAG implementation, fine-tuning, and production considerations.",
   ogType: "article",
   canonical: absoluteUrl("/tech/articles/chatgpt-api-integration"),
   ogImage: "/images/article-covers/tech-chatgpt-api.png",
@@ -398,7 +398,7 @@ export default function ChatGPTApiArticle() {
 
             <hr className="article-divider" />
 
-            <ApiProviderComparison />
+            <OpenAiApiBestPractices />
 
             <hr className="article-divider" />
 
