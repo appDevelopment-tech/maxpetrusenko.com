@@ -77,9 +77,9 @@ export const snippetOverrides: Record<string, SnippetOverride> = {
       "Offline vs online evaluation for LLM apps: what each measures, when to use which, and how to combine them in one evaluation platform setup.",
   },
   "/blog/topics": {
-    title: "AI, GEO, RAG and Agent Engineering Topics",
+    title: "Blog Topics: RAG, GEO, AI Agents and Evals",
     description:
-      "Browse Max Petrusenko's articles by topic: RAG and hybrid search, GEO and SEO, AI coding agents, LLM evaluation, and automation.",
+      "Every blog topic in one index: RAG and hybrid search, GEO and SEO, AI agents, LLM evals and automation, with each article cluster linked.",
   },
   "/blog": {
     title: "Blog: RAG, GEO, AI Agents and Automation",
