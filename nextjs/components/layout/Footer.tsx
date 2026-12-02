@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { FLAG, isSiteFlagOn } from "@/lib/seo/flags";
 
 /**
  * Site footer with navigation
@@ -26,6 +27,7 @@ export function Footer() {
               {item.name}
             </Link>
           ))}
+          {isSiteFlagOn(FLAG.hubs) && <Link href="/services">Services</Link>}
           <Link href="/blog/topics">Topics</Link>
           <Link href="/privacy-policy">Privacy</Link>
           <Link href="/terms-of-service">Terms</Link>
