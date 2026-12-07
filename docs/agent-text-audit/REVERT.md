@@ -9,14 +9,15 @@
 |---|---|---|
 | 1 | `33c0dc5` | add `check-agent-text` script and npm entry |
 | 2 | `f8b12f1` | delete restating agent prose, add `agents.md`, wire the check into `verify:predeploy` |
-| 3 | this file | REVERT.md, inventory, proof |
+| 2b | `7bed9b7` | accept quoted skill names in the check (fix) |
+| 3 | `a685cab` | this file | REVERT.md, inventory, proof |
 | 4 | added after the ablation | deletions the pre-registered rule demands (see `scorecard.md`) |
 
 ## Revert one commit
 
     git revert <sha>
 
-Revert in reverse order (4, 3, 2, 1). Reverting 2 alone restores every deleted file and removes the gate wiring.
+Revert in reverse order (4, 3, 2b, 2, 1). Reverting 2 alone restores every deleted file and removes the gate wiring.
 
 ## Restore all agent text from the tag
 
