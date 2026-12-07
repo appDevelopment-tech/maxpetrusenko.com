@@ -1,0 +1,29 @@
+{
+  "slug": "youtube-apple-ai-race-KSRsR7eSu7A",
+  "title": "Apple Is Paying Google $1 Billion a Year to Borrow a Brain",
+  "publicUrl": "https://www.maxpetrusenko.com/medium/youtube-apple-ai-race-KSRsR7eSu7A/",
+  "outputPath": "/Users/maxsmacmini/Desktop/Projects/maxpetrusenko.com/nextjs/public/medium/youtube-apple-ai-race-KSRsR7eSu7A/index.html",
+  "sourceUrl": "https://www.youtube.com/watch?v=KSRsR7eSu7A",
+  "articlePath": "/Users/maxsmacmini/Desktop/Projects/social-poster/data/article-workspace/articles/youtube-apple-ai-race-KSRsR7eSu7A/article-v3.md",
+  "articleHash": "b3079152c3ac75c200de78a85faeed015c8ee3e3174e9a6495b482007e36ab1f",
+  "exportedAt": "2026-12-07T11:47:25.211Z",
+  "status": "needs_review",
+  "publishMode": "preview",
+  "copiedImages": [
+    {
+      "src": "assets/hero.jpg",
+      "sourcePath": "/Users/maxsmacmini/Desktop/Projects/social-poster/data/article-workspace/articles/youtube-apple-ai-race-KSRsR7eSu7A/assets/hero.jpg",
+      "destinationPath": "/Users/maxsmacmini/Desktop/Projects/maxpetrusenko.com/nextjs/public/medium/.tmp-youtube-apple-ai-race-KSRsR7eSu7A-1796644045204/assets/hero.jpg"
+    },
+    {
+      "src": "assets/settlement-frame.jpg",
+      "sourcePath": "/Users/maxsmacmini/Desktop/Projects/social-poster/data/article-workspace/articles/youtube-apple-ai-race-KSRsR7eSu7A/assets/settlement-frame.jpg",
+      "destinationPath": "/Users/maxsmacmini/Desktop/Projects/maxpetrusenko.com/nextjs/public/medium/.tmp-youtube-apple-ai-race-KSRsR7eSu7A-1796644045204/assets/settlement-frame.jpg"
+    }
+  ],
+  "ratings": {
+    "gemini": null,
+    "gpt": null,
+    "consensus": null
+  }
+}
