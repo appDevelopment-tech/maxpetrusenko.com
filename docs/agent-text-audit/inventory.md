@@ -1,6 +1,6 @@
 # Agent-text inventory
 
-Base commit f7c6091 (tag `pre-agent-text-audit-2026-12-07`). Scope: the 28 agent-facing instruction files, 66,941 bytes.
+Base commit f7c6091 (tag `pre-agent-text-audit-2026-12-07`). Scope: the 28 agent-facing instruction files (bytes below).
 Out of scope (not auto-loaded instructions, listed so the boundary is explicit): `.claude/agents/*`, `.claude/commands/*`,
 `.claude/plugins/**`, `docs/**`, root `*.md` reports and plans.
 
@@ -21,16 +21,47 @@ ENFORCEABLE (a check can own it), JUDGMENT (irreducible, kept if concise).
 | `.codex/skills/gsc-validation-runbook` | 747 | JUDGMENT | Kept; absolute path made repo-relative (708 B). |
 | `.codex/skills/{figma,figma-implement-design,imagegen,playwright,screenshot,cloudflare-deploy}` | 43,501 | JUDGMENT (generic, third-party) | Kept in Step 2. Their fate is decided by the ablation rule, not by me. |
 
-## Bytes per class (base)
+## Bytes (computed)
 
-| Class | Bytes |
-|---|---:|
-| RESTATES | 20,142 |
-| ENFORCEABLE | 419 |
-| JUDGMENT | 46,380 |
-| Total | 66,941 |
+Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files>` (HEAD = end of Step 2b; sizes in the table above that came from an earlier hand count are superseded by this block):
 
-After Step 2: 46,223 bytes in the same scope (agents.md 529, claude.md 11, 3 domain skills 2,182, 6 generic skills 43,501).
+```
+path                                                         pre-agent-text-audit-2026-12-07       HEAD
+agents.md                                                            38        244
+claude.md                                                            38         11
+.claude/CLAUDE.md                                                  9172          0
+.codex/skills/cloudflare-deploy/SKILL.md                           7377       7377
+.codex/skills/cloudflare-pages-release/SKILL.md                     673          0
+.codex/skills/content-cluster-publisher/SKILL.md                    755          0
+.codex/skills/figma-implement-design/SKILL.md                     11513      11513
+.codex/skills/figma/SKILL.md                                       3170       3170
+.codex/skills/geo-seo-auditor/SKILL.md                              886        656
+.codex/skills/geo-seo-implementer/SKILL.md                         1377        642
+.codex/skills/gsc-validation-runbook/SKILL.md                       747        708
+.codex/skills/imagegen/SKILL.md                                    9916       9916
+.codex/skills/playwright/SKILL.md                                  3771       3771
+.codex/skills/screenshot/SKILL.md                                  7754       7754
+.codex/skills/skill-router/SKILL.md                                 934          0
+.codex/skills/ui-regression-scanner/SKILL.md                        724          0
+nextjs/app/CLAUDE.md                                                336          0
+nextjs/app/ai-workflow-automation/CLAUDE.md                         746          0
+nextjs/app/api/lead-magnet/CLAUDE.md                                303          0
+nextjs/app/blog/[slug]/CLAUDE.md                                    651          0
+nextjs/app/blog/tag/[tag]/CLAUDE.md                                 447          0
+nextjs/app/somatic/CLAUDE.md                                        312          0
+nextjs/app/tech/CLAUDE.md                                          1040          0
+nextjs/app/tech/articles/generative-engine-optimization-geo/CLAUDE.md        330          0
+nextjs/components/forms/CLAUDE.md                                   669          0
+nextjs/components/layout/CLAUDE.md                                  438          0
+nextjs/config/CLAUDE.md                                             325          0
+nextjs/lib/seo/CLAUDE.md                                            325          0
+nextjs/public/CLAUDE.md                                             549          0
+nextjs/styles/CLAUDE.md                                            1300          0
+public/CLAUDE.md                                                    325          0
+TOTAL                                                             66941      45762
+```
+
+Class split of the two mixed files (`.claude/CLAUDE.md` and the two SEO skills) was computed per line by script at the base ref; every other file is a single class.
 
 ## Enforceable rules converted to checks
 
