@@ -9,7 +9,7 @@ Convert GSC validation actions into a consistent report artifact.
 
 ## Workflow
 
-1. Read `/Users/maxpetrusenko/Desktop/Projects/maxpetrusenko.com/GSC_VALIDATION_WORKFLOW.md`.
+1. Read `GSC_VALIDATION_WORKFLOW.md` at the repo root.
 2. Gather deploy context: date, commit, changed routes.
 3. Fill the report template in `references/report-template.md`.
 4. Save report under `thoughts/` or requested path with date stamp.

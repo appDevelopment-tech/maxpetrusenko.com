@@ -1,1 +1,1 @@
-/Users/maxpetrusenko/Desktop/AGENTS.md
+@agents.md
