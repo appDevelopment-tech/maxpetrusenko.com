@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkFlagGatedPages, checkNoDashes, checkEnvFiles, checkMindfoldAsk, checkSubjects, checkTestsWithChange,
+  checkFlagGatedPages, checkNoDashes, checkEnvFiles, checkMindfoldAsk, checkSubjects, checkTestsWithChange, checkCanonicalHelper, checkNoHiddenText, checkTodoDated,
 } from "./check-repo-rules.mjs";
 
 test("flag-gated page must call notFound", () => {
@@ -31,4 +31,16 @@ test("tests change with lib code", () => {
   assert.equal(checkTestsWithChange(["nextjs/lib/seo/a.ts", "nextjs/lib/seo/a.test.mjs"]).length, 0);
   assert.equal(checkTestsWithChange(["nextjs/app/page.tsx"]).length, 0);
   assert.equal(checkTestsWithChange(["nextjs/lib/seo/a.ts"]).length, 1);
+});
+test("canonical built with the helper", () => {
+  assert.equal(checkCanonicalHelper([{ file: "p", text: 'canonical: absoluteUrl("/x"),' }]).length, 0);
+  assert.equal(checkCanonicalHelper([{ file: "p", text: 'canonical: "https://x.test/",' }]).length, 1);
+});
+test("no inline hidden text", () => {
+  assert.equal(checkNoHiddenText([{ file: "p", text: "<div className=\"a\">x</div>" }]).length, 0);
+  assert.equal(checkNoHiddenText([{ file: "p", text: "<div style={{ display: \"none\" }}>kw</div>" }]).length, 1);
+});
+test("todo has a dated entry", () => {
+  assert.equal(checkTodoDated("- [x] done 2026-11-02").length, 0);
+  assert.equal(checkTodoDated("- [ ] undated").length, 1);
 });

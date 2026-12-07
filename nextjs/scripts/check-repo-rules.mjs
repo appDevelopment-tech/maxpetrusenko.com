@@ -1,7 +1,8 @@
 // Deterministic checks for repo rules that used to live in agents.md and the SEO skills.
 // Usage: node scripts/check-repo-rules.mjs [--pr <baseRef>]
 //   always: flag-gated pages 404, copy has no em/en dashes, no committed env files,
-//           mindfold edits require confirmation
+//           mindfold edits require confirmation, canonicals built with absoluteUrl(),
+//           no inline hidden text, GEO_SEO_TODO.md has a dated entry
 //   --pr:   Conventional Commit subjects, tests change with lib code
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -36,6 +37,23 @@ export function checkMindfoldAsk(settings) {
   return ["Edit", "Write", "MultiEdit"].filter((t) => !ask.includes(`${t}(mindfold/**)`)).map((t) => `.claude/settings.json: ${t}(mindfold/**) is not in permissions.ask`);
 }
 
+export function checkCanonicalHelper(pages) {
+  return pages
+    .filter(({ text }) => /canonical:\s*["'`]/.test(text))
+    .map(({ file }) => `${file}: canonical is not built with absoluteUrl()`);
+}
+
+export function checkNoHiddenText(files) {
+  return files
+    .filter(({ file }) => !file.includes("/app/explore/") && !file.startsWith("nextjs/app/explore/"))
+    .filter(({ text }) => /display:\s*["']?none|visibility:\s*["']?hidden/.test(text))
+    .map(({ file }) => `${file}: inline display:none or visibility:hidden (hidden-content proxy)`);
+}
+
+export function checkTodoDated(text) {
+  return /20\d{2}-\d{2}-\d{2}/.test(text) ? [] : ["GEO_SEO_TODO.md: no dated entry"];
+}
+
 export function checkSubjects(subjects) {
   return subjects.filter((s) => s && !/^(Merge|Revert) /.test(s) && !CONVENTIONAL.test(s)).map((s) => `commit subject is not a Conventional Commit: "${s}"`);
 }
@@ -61,6 +79,10 @@ function run() {
   const rel = (p) => path.relative(repoRoot, p);
   const read = (p) => ({ file: rel(p), text: fs.readFileSync(p, "utf8") });
   errors.push(...checkFlagGatedPages(walk(path.join(nextRoot, "app"), (p) => p.endsWith("/page.tsx")).map(read)));
+  const pages = walk(path.join(nextRoot, "app"), (p) => p.endsWith("/page.tsx")).map(read);
+  errors.push(...checkCanonicalHelper(pages));
+  errors.push(...checkNoHiddenText(walk(path.join(nextRoot, "app"), (p) => p.endsWith(".tsx")).map(read)));
+  errors.push(...checkTodoDated(fs.readFileSync(path.join(repoRoot, "GEO_SEO_TODO.md"), "utf8")));
   errors.push(...checkNoDashes(COPY_MODULES.map((m) => read(path.join(nextRoot, "lib/seo", m)))));
   const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: repoRoot, encoding: "utf8" }).split("\0").filter(Boolean);
   errors.push(...checkEnvFiles(tracked, fs.readFileSync(path.join(repoRoot, ".gitignore"), "utf8")));

@@ -7,23 +7,23 @@ Out of scope (not auto-loaded instructions, listed so the boundary is explicit):
 Classes: RESTATES (code, config or global rules already say it, or the text points at things absent from this repo),
 ENFORCEABLE (a check can own it), JUDGMENT (irreducible, kept if concise).
 
-| File(s) | Bytes | Class | Disposition |
-|---|---:|---|---|
-| `.claude/CLAUDE.md` | 9,172 | 7,921 RESTATES, 419 ENFORCEABLE, 832 JUDGMENT | Deleted. Copied from another workstation: paths, tools (bird, peekaboo, Sparkle) and rules that are not in this repo or repeat the owner's global rules. Enforceable lines (Conventional Commits, 500 LOC, run the gate, CI green) are covered by the CI "Build and test" job except Conventional Commits, which has no hook and stays as one line in `agents.md`. Judgment lines (root cause, regression test) condensed to one line. |
-| 15 x scoped `CLAUDE.md` (`nextjs/**`, `public/`) | 8,096 | RESTATES | Deleted. Auto-generated claude-mem activity tables ("Recent Activity", dated Feb 2026). Rule: `check-agent-text` fails if `<claude-mem-context>` is committed. |
-| `agents.md`, `claude.md` | 76 | RESTATES | Both held a path to a file outside the repo. Replaced by a 7-line domain `agents.md`; `claude.md` is `@agents.md`. |
-| `.codex/skills/cloudflare-pages-release` | 673 | RESTATES | Deleted with its script. Says what `package.json` scripts and `.github/workflows` already run. |
-| `.codex/skills/ui-regression-scanner` | 724 | RESTATES | Deleted with its script. `npm run ui:scan` and `scripts/ui-scan.mjs` are the spec. |
-| `.codex/skills/content-cluster-publisher` | 755 | RESTATES | Deleted with its script. `scripts/verify-topic-clusters.mjs` already fails on orphans and slug collisions and runs in CI. |
-| `.codex/skills/skill-router` | 934 | RESTATES | Deleted. Reads an index at a path that does not exist here. |
-| `.codex/skills/geo-seo-auditor` | 886 | 486 RESTATES, 400 JUDGMENT | Rewritten to the severity scale and files to inspect (656 B). |
-| `.codex/skills/geo-seo-implementer` | 1,377 | 477 RESTATES, 900 JUDGMENT | Rewritten; dropped the validate commands (CI), the deleted-`atelier` history, the absolute path (818 B). |
-| `.codex/skills/gsc-validation-runbook` | 747 | JUDGMENT | Kept; absolute path made repo-relative (708 B). |
-| `.codex/skills/{figma,figma-implement-design,imagegen,playwright,screenshot,cloudflare-deploy}` | 43,501 | JUDGMENT (generic, third-party) | Kept in Step 2. Their fate is decided by the ablation rule, not by me. |
+| File(s) | Class | Disposition |
+|---|---|---|
+| `.claude/CLAUDE.md` | mostly RESTATES, a few ENFORCEABLE and JUDGMENT lines | Deleted. Copied from another workstation: paths, tools (bird, peekaboo, Sparkle) and rules that are not in this repo or repeat the owner's global rules. Enforceable lines (Conventional Commits, 500 LOC, run the gate, CI green) are covered by the CI "Build and test" job except Conventional Commits, which has no hook and stays as one line in `agents.md`. Judgment lines (root cause, regression test) condensed to one line. |
+| 15 x scoped `CLAUDE.md` (`nextjs/**`, `public/`) | RESTATES | Deleted. Auto-generated claude-mem activity tables ("Recent Activity", dated Feb 2026). Rule: `check-agent-text` fails if `<claude-mem-context>` is committed. |
+| `agents.md`, `claude.md` | RESTATES | Both held a path to a file outside the repo. Replaced by a short domain `agents.md`; `claude.md` is `@agents.md`. |
+| `.codex/skills/cloudflare-pages-release` | RESTATES | Deleted with its script. Says what `package.json` scripts and `.github/workflows` already run. |
+| `.codex/skills/ui-regression-scanner` | RESTATES | Deleted with its script. `npm run ui:scan` and `scripts/ui-scan.mjs` are the spec. |
+| `.codex/skills/content-cluster-publisher` | RESTATES | Deleted with its script. `scripts/verify-topic-clusters.mjs` already fails on orphans and slug collisions and runs in CI. |
+| `.codex/skills/skill-router` | RESTATES | Deleted. Reads an index at a path that does not exist here. |
+| `.codex/skills/geo-seo-auditor` | part RESTATES, part JUDGMENT | Rewritten to the severity scale and files to inspect. |
+| `.codex/skills/geo-seo-implementer` | part RESTATES, part JUDGMENT | Rewritten; dropped the validate commands (CI), the deleted-`atelier` history, the absolute path. |
+| `.codex/skills/gsc-validation-runbook` | JUDGMENT | Kept; absolute path made repo-relative. |
+| `.codex/skills/{figma,figma-implement-design,imagegen,playwright,screenshot,cloudflare-deploy}` | JUDGMENT (generic, third-party) | Kept in Step 2. Their fate is decided by the ablation rule, not by me. |
 
 ## Bytes (computed)
 
-Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files>` (HEAD = end of Step 2b; sizes in the table above that came from an earlier hand count are superseded by this block):
+Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files>` (HEAD = end of Step 2b):
 
 ```
 path                                                         pre-agent-text-audit-2026-12-07       HEAD
@@ -61,7 +61,14 @@ public/CLAUDE.md                                                    325         
 TOTAL                                                             66941      45762
 ```
 
-Class split of the two mixed files (`.claude/CLAUDE.md` and the two SEO skills) was computed per line by script at the base ref; every other file is a single class.
+Computed from the block above:
+
+```
+fully deleted files: 20354 bytes at base
+kept or rewritten files: 46587 bytes at base, 45762 at HEAD
+```
+
+The class of each file is in the table above; the three mixed files were split per line by script at the base ref.
 
 ## Enforceable rules converted to checks
 
