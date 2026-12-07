@@ -20,6 +20,7 @@ export const FLAG = {
   indexing: "seo_h021_indexing",
   buyerPages: "seo_h006_buyer_pages",
   hubs: "seo_h007",
+  comparisons: "seo_h008",
   titles: "seo_h003_titles",
   keyword: "seo_h013_keyword_placement",
   tldr: "seo_h014_tldr",

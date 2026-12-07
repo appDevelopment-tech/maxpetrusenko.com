@@ -9,6 +9,7 @@ import { getCaseStudies } from "@/lib/cms/case-studies";
 import { FLAG, isSiteFlagOn } from "@/lib/seo/flags";
 import { buyerPages } from "@/lib/seo/buyer-pages";
 import { hubPages } from "@/lib/seo/hubs";
+import { comparisonPages } from "@/lib/seo/comparison-pages";
 
 function getValidDate(value?: string | null): Date | null {
   if (!value) return null;
@@ -462,6 +463,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ]),
         changeFrequency: "monthly",
         priority: 0.8,
+      });
+    }
+  }
+
+  // seo-p1-2026-11 H008: comparison and alternatives pages exist only while the flag is on.
+  if (isSiteFlagOn(FLAG.comparisons)) {
+    for (const page of comparisonPages) {
+      staticPages.push({
+        url: `${baseUrl}${page.path}`,
+        lastModified: await getRouteLastModified(appDir, page.path, fallbackLastModified, [
+          path.join(process.cwd(), "lib", "seo", "comparison-pages.ts"),
+        ]),
+        changeFrequency: "monthly",
+        priority: 0.7,
       });
     }
   }
