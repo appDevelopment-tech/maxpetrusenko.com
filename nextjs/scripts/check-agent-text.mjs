@@ -1,0 +1,59 @@
+// Structural checks for agent-facing text (CLAUDE.md, agents.md, SKILL.md).
+// Each rule replaces prose that used to live in those files.
+//   1. no auto-generated claude-mem activity logs committed as CLAUDE.md
+//   2. no absolute machine paths (/Users/...) in agent text
+//   3. every skill: frontmatter name == directory, non-empty description
+//   4. every repo path a SKILL.md names in backticks exists
+// Usage: node scripts/check-agent-text.mjs [repoRoot]
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(process.argv[2] ?? path.join(here, "..", ".."));
+
+const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
+  .split("\0")
+  .filter(Boolean)
+  .filter((f) => !f.startsWith(".claude/plugins/") && !f.startsWith(".claude/cache/"));
+
+const isAgentText = (f) => /(^|\/)(claude|agents)\.md$/i.test(f) || /(^|\/)SKILL\.md$/.test(f);
+const files = tracked.filter(isAgentText).filter((f) => fs.existsSync(path.join(root, f)));
+
+const errors = [];
+const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
+
+for (const f of files) {
+  const text = read(f);
+  if (text.includes("<claude-mem-context>")) {
+    errors.push(`${f}: auto-generated claude-mem activity log; do not commit it`);
+  }
+  const abs = text.match(/\/Users\/[\w.-]+\/[^\s`"')]*/);
+  if (abs) errors.push(`${f}: absolute machine path ${abs[0]}; use a repo-relative path`);
+}
+
+for (const f of files.filter((f) => f.endsWith("SKILL.md"))) {
+  const dir = path.dirname(f);
+  const text = read(f);
+  const fm = text.match(/^---\n([\s\S]*?)\n---/);
+  const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1].trim();
+  const desc = fm?.[1].match(/^description:\s*(.+)$/m)?.[1].trim();
+  if (!fm) errors.push(`${f}: missing frontmatter`);
+  else {
+    if (name !== path.basename(dir)) errors.push(`${f}: frontmatter name "${name}" != directory "${path.basename(dir)}"`);
+    if (!desc) errors.push(`${f}: empty description`);
+  }
+  for (const [, token] of text.matchAll(/`([^`\s]+)`/g)) {
+    if (!/^(nextjs|scripts|references|agents|assets|mindfold|docs)\/[\w./\[\]-]+$/.test(token)) continue;
+    if (/[*<$]/.test(token)) continue;
+    const candidates = [path.join(root, dir, token), path.join(root, token)];
+    if (!candidates.some((c) => fs.existsSync(c))) errors.push(`${f}: names \`${token}\` which does not exist`);
+  }
+}
+
+if (errors.length) {
+  console.error(`check-agent-text: ${errors.length} problem(s)\n` + errors.map((e) => `  - ${e}`).join("\n"));
+  process.exit(1);
+}
+console.log(`check-agent-text: ${files.length} agent text files ok`);
