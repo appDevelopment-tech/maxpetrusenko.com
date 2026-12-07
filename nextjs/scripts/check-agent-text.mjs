@@ -37,7 +37,7 @@ for (const f of files.filter((f) => f.endsWith("SKILL.md"))) {
   const dir = path.dirname(f);
   const text = read(f);
   const fm = text.match(/^---\n([\s\S]*?)\n---/);
-  const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1].trim();
+  const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, "");
   const desc = fm?.[1].match(/^description:\s*(.+)$/m)?.[1].trim();
   if (!fm) errors.push(`${f}: missing frontmatter`);
   else {
