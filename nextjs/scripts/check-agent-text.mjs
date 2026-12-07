@@ -3,7 +3,8 @@
 //   1. no auto-generated claude-mem activity logs committed as CLAUDE.md
 //   2. no absolute machine paths (/Users/...) in agent text
 //   3. every skill: frontmatter name == directory, non-empty description
-//   4. every repo path a SKILL.md names in backticks exists
+//   4. every repo path a SKILL.md, agents.md or claude.md names in backticks exists
+//   5. the GSC report template contains every section the runbook requires
 // Usage: node scripts/check-agent-text.mjs [repoRoot]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -33,9 +34,26 @@ for (const f of files) {
   if (abs) errors.push(`${f}: absolute machine path ${abs[0]}; use a repo-relative path`);
 }
 
-for (const f of files.filter((f) => f.endsWith("SKILL.md"))) {
+const GSC_SECTIONS = ["deploy context", "validation requests", "priority urls", "findings", "follow-up"];
+const gsc = ".codex/skills/gsc-validation-runbook/references/report-template.md";
+if (fs.existsSync(path.join(root, gsc))) {
+  const t = read(gsc).toLowerCase();
+  for (const sec of GSC_SECTIONS) if (!t.includes(sec)) errors.push(`${gsc}: missing required section "${sec}"`);
+}
+
+for (const f of files) {
   const dir = path.dirname(f);
   const text = read(f);
+  for (const [, imp] of text.matchAll(/^@(\S+)$/gm)) {
+    if (!fs.existsSync(path.join(root, dir, imp))) errors.push(`${f}: imports @${imp} which does not exist`);
+  }
+  if (!f.endsWith("SKILL.md")) {
+    for (const [, token] of text.matchAll(/`([^`\s]+)`/g)) {
+      if (!/^(nextjs|mindfold|\.codex|\.github|\.claude)\/[\w./\[\]-]+$/.test(token) || /[*<$]/.test(token)) continue;
+      if (!fs.existsSync(path.join(root, token))) errors.push(`${f}: names \`${token}\` which does not exist`);
+    }
+    continue;
+  }
   const fm = text.match(/^---\n([\s\S]*?)\n---/);
   const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, "");
   const desc = fm?.[1].match(/^description:\s*(.+)$/m)?.[1].trim();
