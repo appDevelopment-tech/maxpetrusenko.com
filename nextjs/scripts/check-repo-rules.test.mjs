@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  checkFlagGatedPages, checkNoDashes, checkEnvFiles, checkMindfoldAsk, checkSubjects, checkTestsWithChange, checkCanonicalHelper, checkNoHiddenText, checkTodoDated,
+  checkFlagGatedPages, checkNoDashes, checkEnvFiles, checkMindfoldAsk, checkSubjects, checkTestsWithChange, checkCanonicalHelper, checkNoHiddenText, checkTodoDated, checkTodoAdded, checkMindfoldTouched, stripComments,
 } from "./check-repo-rules.mjs";
 
 test("flag-gated page must call notFound", () => {
@@ -38,9 +38,37 @@ test("canonical built with the helper", () => {
 });
 test("no inline hidden text", () => {
   assert.equal(checkNoHiddenText([{ file: "p", text: "<div className=\"a\">x</div>" }]).length, 0);
-  assert.equal(checkNoHiddenText([{ file: "p", text: "<div style={{ display: \"none\" }}>kw</div>" }]).length, 1);
+  assert.equal(checkNoHiddenText([{ file: "p", text: "<div style={{ display: \"none\" }}>kw</div>" }]).length, 0);
 });
 test("todo has a dated entry", () => {
   assert.equal(checkTodoDated("- [x] done 2026-11-02").length, 0);
   assert.equal(checkTodoDated("- [ ] undated").length, 1);
+});
+test("comments do not satisfy or trip rules", () => {
+  assert.equal(checkFlagGatedPages([{ file: "a", text: "// notFound();\nif (!isSiteFlagOn(F)) return null;" }]).length, 1);
+  assert.equal(checkNoDashes([{ file: "x", text: "// a \u2014 note\nconst a = 1;" }]).length, 0);
+  assert.equal(checkCanonicalHelper([{ file: "l", text: "/* canonical: \"x\" */" }]).length, 0);
+  assert.equal(stripComments("a /* b */ c"), "a  c");
+});
+test("hidden file input and modal are not flagged; hidden prose block is", () => {
+  const input = '<input type="file" style={{ display: "none" }} />';
+  const modal = '<div style={{ display: "none" }}><Dialog /></div>';
+  const stuffed = `<div style={{ display: "none" }}>${"keyword ".repeat(20)}</div>`;
+  assert.equal(checkNoHiddenText([{ file: "nextjs/app/a/page.tsx", text: input + modal }]).length, 0);
+  assert.equal(checkNoHiddenText([{ file: "nextjs/app/a/page.tsx", text: stuffed }]).length, 1);
+});
+test("refactor opts out of tests-with-change with a trailer; type files are exempt", () => {
+  assert.equal(checkTestsWithChange(["nextjs/lib/seo/a.ts"], ["refactor: x\n\nNo-test: rename only"]).length, 0);
+  assert.equal(checkTestsWithChange(["nextjs/lib/seo/a.ts"], ["refactor: x"]).length, 1);
+  assert.equal(checkTestsWithChange(["nextjs/lib/types.d.ts"], []).length, 0);
+});
+test("added TODO checkboxes need a date", () => {
+  assert.equal(checkTodoAdded(["- [ ] ship hub 2026-12-01"]).length, 0);
+  assert.equal(checkTodoAdded(["- [ ] ship hub"]).length, 1);
+  assert.equal(checkTodoAdded(["plain note"]).length, 0);
+});
+test("mindfold changes need a trailer", () => {
+  assert.equal(checkMindfoldTouched(["nextjs/app/a.tsx"], []).length, 0);
+  assert.equal(checkMindfoldTouched(["mindfold/x.html"], ["feat: y"]).length, 1);
+  assert.equal(checkMindfoldTouched(["mindfold/x.html"], ["feat: y\n\nMindfold-OK: Max asked"]).length, 0);
 });
