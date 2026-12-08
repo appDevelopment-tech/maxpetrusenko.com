@@ -50,5 +50,22 @@ export function PostHogProvider() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!KEY) return;
+    // One delegated listener: TidyCal links are the booking CTA.
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || !link.href.startsWith("https://tidycal.com/")) return;
+      if (!initialized) return;
+      posthog.capture("booking_cta_click", {
+        path: window.location.pathname,
+        link_text: (link.textContent || "").trim().slice(0, 80),
+        destination: link.href,
+      });
+    };
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
+
   return null;
 }

@@ -3,7 +3,7 @@ import { generateMetadata, absoluteUrl } from "@/lib/seo/metadata";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { generateWebPageSchema, generateBreadcrumbSchema } from "@/lib/seo/structured-data";
 
-const lastUpdated = "April 19, 2026";
+const lastUpdated = "December 7, 2026";
 const contactEmail = siteConfig.author.email;
 
 export const metadata = generateMetadata({
@@ -121,7 +121,8 @@ export default function PrivacyPolicyPage() {
             <h2 className="font-serif text-xl font-semibold text-[var(--ink)]">6. Third-Party Services</h2>
             <p>
               We use service providers to host, secure, analyze, send, store, automate, authenticate, and
-              operate the Services. These may include Cloudflare, Google Analytics or Google Workspace,
+              operate the Services. These may include Cloudflare, PostHog (page views and key actions such as
+              booking clicks, with no session recording), Google Analytics or Google Workspace,
               Supabase, OpenAI or other AI providers, Resend or other email providers, social media APIs,
               payment providers, scheduling tools, and business operations tools.
             </p>
