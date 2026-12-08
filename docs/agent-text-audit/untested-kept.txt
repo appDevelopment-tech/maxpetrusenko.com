@@ -311,5 +311,5 @@
 .codex/skills/playwright/references/cli.md
 .codex/skills/playwright/references/workflows.md
 .codex/skills/screenshot/SKILL.md
+.codex/skills/skill-router/SKILL.md
 .codex/skills/ui-regression-scanner/SKILL.md
-

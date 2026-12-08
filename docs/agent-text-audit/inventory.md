@@ -43,7 +43,7 @@ claude.md                                                            38         
 .codex/skills/imagegen/SKILL.md                                    9916       9916
 .codex/skills/playwright/SKILL.md                                  3771       3771
 .codex/skills/screenshot/SKILL.md                                  7754       7754
-.codex/skills/skill-router/SKILL.md                                 934          0
+.codex/skills/skill-router/SKILL.md                                 934        934
 .codex/skills/ui-regression-scanner/SKILL.md                        724        724
 nextjs/app/CLAUDE.md                                                336          0
 nextjs/app/ai-workflow-automation/CLAUDE.md                         746          0
@@ -60,7 +60,7 @@ nextjs/lib/seo/CLAUDE.md                                            325         
 nextjs/public/CLAUDE.md                                             549          0
 nextjs/styles/CLAUDE.md                                            1300          0
 public/CLAUDE.md                                                    325          0
-TOTAL                                                             66941      47914
+TOTAL                                                             66941      48848
 ```
 
 Computed from the block above:

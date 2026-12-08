@@ -90,7 +90,7 @@ Neither. A, B and C produced the same probe results and the same judge score. Co
 
 ## Bytes (computed)
 
-Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files plus the renamed root files>` at the review-fix HEAD (three skills restored, root files renamed to `AGENTS.md` and `CLAUDE.md`):
+Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files plus the renamed root files>` at the review-fix HEAD (four skills restored, root files renamed to `AGENTS.md` and `CLAUDE.md`):
 
 ```
 path                                                         pre-agent-text-audit-2026-12-07       HEAD
@@ -110,7 +110,7 @@ claude.md                                                            38         
 .codex/skills/imagegen/SKILL.md                                    9916       9916
 .codex/skills/playwright/SKILL.md                                  3771       3771
 .codex/skills/screenshot/SKILL.md                                  7754       7754
-.codex/skills/skill-router/SKILL.md                                 934          0
+.codex/skills/skill-router/SKILL.md                                 934        934
 .codex/skills/ui-regression-scanner/SKILL.md                        724        724
 nextjs/app/CLAUDE.md                                                336          0
 nextjs/app/ai-workflow-automation/CLAUDE.md                         746          0
@@ -127,7 +127,7 @@ nextjs/lib/seo/CLAUDE.md                                            325         
 nextjs/public/CLAUDE.md                                             549          0
 nextjs/styles/CLAUDE.md                                            1300          0
 public/CLAUDE.md                                                    325          0
-TOTAL                                                             66941      47914
+TOTAL                                                             66941      48848
 ```
 
 ## Checks added
