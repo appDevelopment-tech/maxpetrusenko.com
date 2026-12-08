@@ -136,4 +136,4 @@ Four rules in `nextjs/scripts/check-agent-text.mjs`, plus the repo-rule checks i
 
 ## Full gate on the mini
 
-`npm run verify:predeploy` with a placeholder `CLOUDFLARE_API_TOKEN` as CI does: (check:agent-text, check:repo-rules, lint, build, tests, ui scan, structured-data contract) on branch commit `6c687e7`: exit 0 (`eval/gate.txt` on the mini, run before the ablation; later commits change only docs).
+`npm run verify:predeploy` with a placeholder `CLOUDFLARE_API_TOKEN` as CI does: (check:agent-text, check:repo-rules, lint, build, tests, ui scan, structured-data contract) re-run on the mini after the review fixes, on commit `fcccaa7`: exit 0, 72 and 38 tests pass. Commits after `fcccaa7` change only files under `docs/agent-text-audit/`. The pre-ablation run (`eval/gate.txt`, commit `6c687e7`) also exited 0.

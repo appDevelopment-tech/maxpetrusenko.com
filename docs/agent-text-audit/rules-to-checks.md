@@ -32,7 +32,7 @@ A row marked "proxy" checks an observable stand-in for a taste rule, not the rul
 | 16 | Record status in `GEO_SEO_TODO.md` with dated checkboxes | geo-seo-implementer | `checkTodoDated` (file has a dated entry) and, on PRs, `checkTodoAdded` (every checkbox line the PR adds carries a date) | proxy |
 | 17 | Update `llms.txt` when a route is added or removed | geo-seo-implementer | none | NOT-CHECKABLE: `llms.txt` is hand-written prose with no machine mapping to routes, and not every route belongs in it |
 
-Count: 17 rules, 1 NOT-CHECKABLE (6%), 3 proxies, 13 converted or already enforced. Target was 20% or less.
+Count: 17 rules, 1 NOT-CHECKABLE (6%), 4 proxies (rows 4, 14, 15, 16), 12 converted or already enforced. Target was 20% or less.
 
 ## NOT-A-RULE (outside the ratio)
 

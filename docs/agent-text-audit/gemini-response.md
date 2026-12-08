@@ -40,3 +40,9 @@ Restored: four skill directories (`cloudflare-pages-release`, `ui-regression-sca
 ## Follow-up for Max
 
 `.codex/skills/skill-router/SKILL.md` points at an index file outside this repo that does not exist on a fresh clone. Decide whether to fix its path or retire it; this audit does not delete it.
+
+## Round 2 (REVIEW-v2)
+
+- Finding 12 (`stripComments` blind to trailing comments and string globs): CONFIRMED, fixed. `stripComments` is now a string-aware scanner. Tests: `stripComments is string-aware and handles trailing comments`, `trailing comments no longer satisfy or trip rules`.
+- Finding 13 (REVERT restore command clobbers code in `nextjs/app`, `nextjs/lib`, ...): CONFIRMED, fixed. The restore step now derives the list from `--diff-filter=D`, so only deleted files return. Both documented procedures (revert everything; restore deleted files) were run in throwaway worktrees on the mini: the first exits 0 and yields a tree identical to the tag; the second restores 16 files and changes nothing else.
+- Finding 26 (counts and stale gate SHA): CONFIRMED, fixed. 4 proxies and 12 converted in `rules-to-checks.md`; the scorecard cites the re-run gate at `fcccaa7`.
