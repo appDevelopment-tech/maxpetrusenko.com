@@ -1,0 +1,23 @@
+### violation: committed claude-mem log
+check-agent-text: 1 problem(s)
+  - nextjs/app/CLAUDE.md: auto-generated claude-mem activity log; do not commit it
+rc=1
+
+### violation: absolute machine path in agents.md
+check-agent-text: 1 problem(s)
+  - agents.md: absolute machine path /Users/someone/notes/rules.md; use a repo-relative path
+rc=1
+
+### violation: skill name != directory
+check-agent-text: 1 problem(s)
+  - .codex/skills/geo-seo-auditor/SKILL.md: frontmatter name "wrong-name" != directory "geo-seo-auditor"
+rc=1
+
+### current tree (must pass)
+check-agent-text: 12 agent text files ok
+rc=0
+
+### violation: skill names a missing path (corrected rerun; the first driver proof used a shell snippet that expanded the backticks)
+check-agent-text: 1 problem(s)
+  - .codex/skills/geo-seo-auditor/SKILL.md: names `nextjs/lib/nope/missing.ts` which does not exist
+rc=1

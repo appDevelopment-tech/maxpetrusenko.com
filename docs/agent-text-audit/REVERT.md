@@ -5,21 +5,26 @@
 
 ## Commits on `chore/agent-text-audit`
 
+Checks are in 1, 4, 6 and 9; prose deletions are in 2 and 7 (revert those two to bring the deleted text back).
+
 | # | SHA | What |
 |---|---|---|
-| 1 | `33c0dc5` | add `check-agent-text` script and npm entry |
+| 1 | `33c0dc5` | add the `check-agent-text` script and npm entry |
 | 2 | `f8b12f1` | delete restating agent prose, add `agents.md`, wire the check into `verify:predeploy` |
-| 2b | `7bed9b7` | accept quoted skill names in the check (fix) |
-| 3 | `a685cab` | this file |
-| 2c | `3039a7d` | rule checks (`check-repo-rules`, settings ask rule, CI step), `rules-to-checks.md` |
-| 2d | `07de5ed` | trim agents.md and geo-seo-implementer to rules no check owns | REVERT.md, inventory, proof |
-| 4 | added after the ablation | deletions the pre-registered rule demands (see `scorecard.md`) |
+| 3 | `a685cab` | add this file |
+| 4 | `7bed9b7` | accept quoted skill names in the check (fix) |
+| 5 | `0336a29` | list commits in this file |
+| 6 | `3039a7d` | rule checks (`check-repo-rules`, mindfold ask rule, CI step), `rules-to-checks.md` |
+| 7 | `07de5ed` | trim `agents.md` and `geo-seo-implementer` to rules no check owns |
+| 8 | `0a178ab` | computed byte figures in the inventory |
+| 9 | `6c687e7` | proxy checks, NOT-A-RULE section |
+| 10 | the last commit of this PR | scorecard, proof, this file. No ablation-driven deletions (see `scorecard.md`) |
 
 ## Revert one commit
 
     git revert <sha>
 
-Revert in reverse order (4, 2d, 2c, 3, 2b, 2, 1). Reverting 2 alone restores every deleted file and removes the gate wiring.
+Revert newest first. Reverting 2 alone restores the deleted files; reverting 7 restores the longer `agents.md` and skill text.
 
 ## Restore all agent text from the tag
 
