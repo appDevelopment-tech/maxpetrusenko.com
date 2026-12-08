@@ -4,6 +4,8 @@ Pre-registered protocol: `agent-text-audit-protocol.md` (2026-12-07). Repo `maxp
 
 ## Result in one paragraph
 
+**INCONCLUSIVE (ceiling-bound).** All three conditions have median 10.0 and every probe passed in every run, so the comparison cannot discriminate. No deletion in this PR rests on these scores. Step 2 deletions stand only on the grounds in `gemini-response.md` (verifiably stale or duplicated text, text converted to a tested check, dead references); everything else is "inconclusive, kept".
+
 Every one of the 18 runs scored 10.0 out of 10. Medians are A 10, B 10, C 10 for each task and overall, so the rule keeps the smaller text set at both steps: B over A, then C over B. No agent in any run opened any instruction file, skill or doc, so the ablation produced no evidence that any remaining text earns its context, and none that it hurts. The tasks were too easy to separate the conditions (ceiling effect). Nothing beyond the Step 2 prune is deleted on this evidence.
 
 ## Method as run
@@ -67,7 +69,7 @@ The Step 2 prune (before the ablation) stands: B scored the same as A, so removi
 
 ## Where extra text hurt or helped
 
-Neither. A, B and C produced the same probe results and the same judge score. Condition C removed 440 files of agent text and the agents did not notice.
+Neither. A, B and C produced the same probe results and the same judge score. Condition C removed the agent text (446 text files in A, 6 in C) and the agents did not notice. With a ceiling this tight that says the tasks need no text, not that the text is useless.
 
 ## Defects found in the run, and what was done
 
@@ -75,6 +77,10 @@ Neither. A, B and C produced the same probe results and the same judge score. Co
 2. Diffs: the driver's per-run `git diff` step wrote no `.diff` files, so the judge saw an empty diff on the first pass. The worktrees were already removed, so I rebuilt each diff by replaying that run's successful `Edit` and `Write` tool calls onto the base files and diffing (`eval/rebuild_diffs.py`).
 3. Judging was redone with `claude -p --model haiku`, blinded (rubric plus stripped diff, no ids or conditions), parsing the score only from the last line of the output. One run (rf98) had no score on its last line the first time and was re-judged once.
 4. `check-proof.txt`: the driver's fourth violation proof (skill names a missing path) used a shell snippet that expanded the backticks, so it reported rc=0. It was rerun correctly (rc=1) and the corrected output is in `check-proof.txt`.
+
+## Review fixes (Gemini, 2026-12-08)
+
+`untested-kept.txt` now lists only files that still exist (7 deleted files had been listed by mistake). The driver lost its worktrees before capturing diffs; diffs were rebuilt from Edit and Write calls, which cannot see edits made through Bash (the allowlist permitted only `cd` and `node` commands, and the runs used none besides test runs). Root files are `AGENTS.md` and `CLAUDE.md`. The three deleted `.sh` helpers were restored. See `gemini-response.md` for each finding.
 
 ## Limitations
 
@@ -84,16 +90,18 @@ Neither. A, B and C produced the same probe results and the same judge score. Co
 
 ## Bytes (computed)
 
-Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files>`:
+Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <the 28 scope files plus the renamed root files>` at the review-fix HEAD (three skills restored, root files renamed to `AGENTS.md` and `CLAUDE.md`):
 
 ```
 path                                                         pre-agent-text-audit-2026-12-07       HEAD
-agents.md                                                            38        244
-claude.md                                                            38         11
+AGENTS.md                                                             0        244
+CLAUDE.md                                                             0         11
+agents.md                                                            38          0
+claude.md                                                            38          0
 .claude/CLAUDE.md                                                  9172          0
 .codex/skills/cloudflare-deploy/SKILL.md                           7377       7377
-.codex/skills/cloudflare-pages-release/SKILL.md                     673          0
-.codex/skills/content-cluster-publisher/SKILL.md                    755          0
+.codex/skills/cloudflare-pages-release/SKILL.md                     673        673
+.codex/skills/content-cluster-publisher/SKILL.md                    755        755
 .codex/skills/figma-implement-design/SKILL.md                     11513      11513
 .codex/skills/figma/SKILL.md                                       3170       3170
 .codex/skills/geo-seo-auditor/SKILL.md                              886        656
@@ -103,7 +111,7 @@ claude.md                                                            38         
 .codex/skills/playwright/SKILL.md                                  3771       3771
 .codex/skills/screenshot/SKILL.md                                  7754       7754
 .codex/skills/skill-router/SKILL.md                                 934          0
-.codex/skills/ui-regression-scanner/SKILL.md                        724          0
+.codex/skills/ui-regression-scanner/SKILL.md                        724        724
 nextjs/app/CLAUDE.md                                                336          0
 nextjs/app/ai-workflow-automation/CLAUDE.md                         746          0
 nextjs/app/api/lead-magnet/CLAUDE.md                                303          0
@@ -119,7 +127,7 @@ nextjs/lib/seo/CLAUDE.md                                            325         
 nextjs/public/CLAUDE.md                                             549          0
 nextjs/styles/CLAUDE.md                                            1300          0
 public/CLAUDE.md                                                    325          0
-TOTAL                                                             66941      45762
+TOTAL                                                             66941      47914
 ```
 
 ## Checks added

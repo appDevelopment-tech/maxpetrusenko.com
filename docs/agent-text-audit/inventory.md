@@ -11,10 +11,10 @@ ENFORCEABLE (a check can own it), JUDGMENT (irreducible, kept if concise).
 |---|---|---|
 | `.claude/CLAUDE.md` | mostly RESTATES, a few ENFORCEABLE and JUDGMENT lines | Deleted. Copied from another workstation: paths, tools (bird, peekaboo, Sparkle) and rules that are not in this repo or repeat the owner's global rules. Enforceable lines (Conventional Commits, 500 LOC, run the gate, CI green) are covered by the CI "Build and test" job except Conventional Commits, which has no hook and stays as one line in `agents.md`. Judgment lines (root cause, regression test) condensed to one line. |
 | 15 x scoped `CLAUDE.md` (`nextjs/**`, `public/`) | RESTATES | Deleted. Auto-generated claude-mem activity tables ("Recent Activity", dated Feb 2026). Rule: `check-agent-text` fails if `<claude-mem-context>` is committed. |
-| `agents.md`, `claude.md` | RESTATES | Both held a path to a file outside the repo. Replaced by a short domain `agents.md`; `claude.md` is `@agents.md`. |
-| `.codex/skills/cloudflare-pages-release` | RESTATES | Deleted with its script. Says what `package.json` scripts and `.github/workflows` already run. |
-| `.codex/skills/ui-regression-scanner` | RESTATES | Deleted with its script. `npm run ui:scan` and `scripts/ui-scan.mjs` are the spec. |
-| `.codex/skills/content-cluster-publisher` | RESTATES | Deleted with its script. `scripts/verify-topic-clusters.mjs` already fails on orphans and slug collisions and runs in CI. |
+| `agents.md`, `claude.md` (now `AGENTS.md`, `CLAUDE.md`) | RESTATES | Both held a path to a file outside the repo. Replaced by a short domain `agents.md`; `claude.md` is `@agents.md`. |
+| `.codex/skills/cloudflare-pages-release` | JUDGMENT | Restored after review: `scripts/release.sh` holds production smoke checks that no `package.json` script or workflow runs. |
+| `.codex/skills/ui-regression-scanner` | RESTATES | Restored after review (its `scripts/run_ui_scan.sh` is executable code and is never deleted by this audit). The prose still restates `npm run ui:scan`. |
+| `.codex/skills/content-cluster-publisher` | RESTATES | Restored after review (script is executable code). The prose still restates `scripts/verify-topic-clusters.mjs`. |
 | `.codex/skills/skill-router` | RESTATES | Deleted. Reads an index at a path that does not exist here. |
 | `.codex/skills/geo-seo-auditor` | part RESTATES, part JUDGMENT | Rewritten to the severity scale and files to inspect. |
 | `.codex/skills/geo-seo-implementer` | part RESTATES, part JUDGMENT | Rewritten; dropped the validate commands (CI), the deleted-`atelier` history, the absolute path. |
@@ -27,12 +27,14 @@ Output of `~/agent-text-audit/bytes.sh . pre-agent-text-audit-2026-12-07 HEAD <t
 
 ```
 path                                                         pre-agent-text-audit-2026-12-07       HEAD
-agents.md                                                            38        244
-claude.md                                                            38         11
+AGENTS.md                                                             0        244
+CLAUDE.md                                                             0         11
+agents.md                                                            38          0
+claude.md                                                            38          0
 .claude/CLAUDE.md                                                  9172          0
 .codex/skills/cloudflare-deploy/SKILL.md                           7377       7377
-.codex/skills/cloudflare-pages-release/SKILL.md                     673          0
-.codex/skills/content-cluster-publisher/SKILL.md                    755          0
+.codex/skills/cloudflare-pages-release/SKILL.md                     673        673
+.codex/skills/content-cluster-publisher/SKILL.md                    755        755
 .codex/skills/figma-implement-design/SKILL.md                     11513      11513
 .codex/skills/figma/SKILL.md                                       3170       3170
 .codex/skills/geo-seo-auditor/SKILL.md                              886        656
@@ -42,7 +44,7 @@ claude.md                                                            38         
 .codex/skills/playwright/SKILL.md                                  3771       3771
 .codex/skills/screenshot/SKILL.md                                  7754       7754
 .codex/skills/skill-router/SKILL.md                                 934          0
-.codex/skills/ui-regression-scanner/SKILL.md                        724          0
+.codex/skills/ui-regression-scanner/SKILL.md                        724        724
 nextjs/app/CLAUDE.md                                                336          0
 nextjs/app/ai-workflow-automation/CLAUDE.md                         746          0
 nextjs/app/api/lead-magnet/CLAUDE.md                                303          0
@@ -58,7 +60,7 @@ nextjs/lib/seo/CLAUDE.md                                            325         
 nextjs/public/CLAUDE.md                                             549          0
 nextjs/styles/CLAUDE.md                                            1300          0
 public/CLAUDE.md                                                    325          0
-TOTAL                                                             66941      45762
+TOTAL                                                             66941      47914
 ```
 
 Computed from the block above:
