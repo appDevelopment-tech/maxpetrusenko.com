@@ -72,3 +72,17 @@ test("mindfold changes need a trailer", () => {
   assert.equal(checkMindfoldTouched(["mindfold/x.html"], ["feat: y"]).length, 1);
   assert.equal(checkMindfoldTouched(["mindfold/x.html"], ["feat: y\n\nMindfold-OK: Max asked"]).length, 0);
 });
+test("stripComments is string-aware and handles trailing comments", () => {
+  assert.equal(stripComments("const a = 1; // note").trim(), "const a = 1;");
+  assert.equal(stripComments('const g = "src/**/*.ts"; const h = "a/*"; x();'), 'const g = "src/**/*.ts"; const h = "a/*"; x();');
+  assert.equal(stripComments('const u = "https://x.test/a"; // c').trim(), 'const u = "https://x.test/a";');
+  assert.equal(stripComments("a /* b */ c"), "a  c");
+  // a bare apostrophe in JSX text opens a "string" that ends at the newline, so the next line is still scanned
+  assert.equal(stripComments("You'll see\n// gone\nnext").trim(), "You'll see\n\nnext");
+});
+test("trailing comments no longer satisfy or trip rules", () => {
+  assert.equal(checkFlagGatedPages([{ file: "a", text: "if (!isSiteFlagOn(F)) return null; // notFound()" }]).length, 1);
+  assert.equal(checkNoDashes([{ file: "x", text: 'const x = "ok"; // \u2014 note' }]).length, 0);
+  assert.equal(checkNoDashes([{ file: "x", text: 'const x = "bad \u2014 dash"; // fine' }]).length, 1);
+  assert.equal(checkCanonicalHelper([{ file: "l", text: 'const g = "a/*"; canonical: "https://x.test/"; const h = "*/";' }]).length, 1);
+});

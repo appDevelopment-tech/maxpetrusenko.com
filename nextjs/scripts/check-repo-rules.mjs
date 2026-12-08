@@ -17,9 +17,31 @@ const repoRoot = path.resolve(nextRoot, "..");
 const COPY_MODULES = ["buyer-pages.ts", "comparison-pages.ts", "hubs.ts", "home-faq.ts"];
 const CONVENTIONAL = /^(feat|fix|refactor|build|ci|chore|docs|style|perf|test|content|seo|medium)(\([^)]+\))?!?: \S/;
 
-// Remove block comments, JSX comments and whole-line // comments so a rule is not satisfied or tripped by a comment.
+// String-aware comment stripper: removes /* */ and // comments (whole-line and trailing) but leaves string
+// and template literals alone, so a glob such as "a/*" or a URL in a string is not mistaken for a comment.
+// Quote strings end at a newline (JSX text can hold a bare apostrophe); `//` right after `:` is a URL, not a comment.
 export function stripComments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    const n = text[i + 1];
+    if (c === "/" && n === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 2;
+    } else if (c === "/" && n === "/" && text[i - 1] !== ":") {
+      while (i < text.length && text[i] !== "\n") i++;
+    } else if (c === '"' || c === "'" || c === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c && (c === "`" || text[j] !== "\n")) j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
 }
 
 export function checkFlagGatedPages(pages) {
