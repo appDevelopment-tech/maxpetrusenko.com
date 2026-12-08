@@ -41,3 +41,8 @@ test("lone @handle line is not an import; a missing file import is", () => {
   assert.equal(run({ "CLAUDE.md": "@AGENTS.md\n" }).length, 1);
   assert.deepEqual(run({ "CLAUDE.md": "@AGENTS.md\n", "AGENTS.md": "# x\n" }), []);
 });
+test("the allow-listed skill-router may name an outside path; any other skill may not", () => {
+  const body = "---\nname: skill-router\ndescription: x\n---\nIndex: /Users/someone/skills/index.md\n";
+  assert.deepEqual(run({ ".codex/skills/skill-router/SKILL.md": body }), []);
+  assert.equal(run({ ".codex/skills/other/SKILL.md": body.replace("skill-router", "other") }).length, 1);
+});

@@ -6,11 +6,11 @@ Findings 10, 25 and 27 of `REVIEW.md` for PR #49.
 
 The ablation is ceiling-bound (medians 10/10/10, probes 5/5 in all 18 runs), so its score result is INCONCLUSIVE and no deletion rests on it. None did: every deletion happened in Step 2 before any run. Those that remain are valid without scores:
 
-- (a) stale or duplicated, with the code cited: 15 claude-mem logs (auto-generated activity tables, dated Feb 2026, rejected by `check-agent-text`); `.claude/CLAUDE.md` (a copy from another workstation naming `docs/subagent.md`, `~/Projects/agent-scripts`, Sparkle keys and tools absent from this repo); `skill-router` (reads `/Users/.../Gauntlet/Projects/skills/index.md`, outside the repo).
+- (a) stale or duplicated, with the code cited: 15 claude-mem logs (auto-generated activity tables, dated Feb 2026, rejected by `check-agent-text`); `.claude/CLAUDE.md` (a copy from another workstation naming `docs/subagent.md`, `~/Projects/agent-scripts`, Sparkle keys and tools absent from this repo); 
 - (b) converted into a tested check: see `rules-to-checks.md`.
 - (c) dead references: the absolute paths and the `atelier` note in the two SEO skills.
 
-Restored: the three skill directories (`cloudflare-pages-release`, `ui-regression-scanner`, `content-cluster-publisher`) with their scripts. `release.sh` has production smoke checks that no `package.json` script or workflow runs, and executable helpers are never deleted by this audit. `untested-kept.txt` lists the remaining unexercised docs as "inconclusive, kept".
+Restored: four skill directories (`cloudflare-pages-release`, `ui-regression-scanner`, `content-cluster-publisher`, `skill-router`) with their scripts, unchanged. `skill-router` is restored under scope-guard item 4 even though it reads `/Users/maxpetrusenko/Desktop/Gauntlet/Projects/skills/index.md`, outside the repo; `check-agent-text` carries a one-file allow-list for it (tested). `release.sh` has production smoke checks that no `package.json` script or workflow runs, and executable helpers are never deleted by this audit. `untested-kept.txt` lists the remaining unexercised docs as "inconclusive, kept".
 
 ## Finding 10
 
@@ -36,3 +36,7 @@ Restored: the three skill directories (`cloudflare-pages-release`, `ui-regressio
 
 - Deleted `.sh` helpers: CONFIRMED, restored. No cron or runbook outside the repo calls them as far as this repo shows, but `release.sh` has unique smoke checks.
 - `checkFlagGatedPages` satisfied by a `notFound()` in a comment, `checkNoDashes` flagging comments, `checkCanonicalHelper` missing `layout.tsx`: CONFIRMED, fixed. Tests: `comments do not satisfy or trip rules`; layout files are now scanned.
+
+## Follow-up for Max
+
+`.codex/skills/skill-router/SKILL.md` points at an index file outside this repo that does not exist on a fresh clone. Decide whether to fix its path or retire it; this audit does not delete it.

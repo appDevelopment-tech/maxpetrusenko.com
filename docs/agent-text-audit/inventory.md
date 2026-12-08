@@ -15,7 +15,7 @@ ENFORCEABLE (a check can own it), JUDGMENT (irreducible, kept if concise).
 | `.codex/skills/cloudflare-pages-release` | JUDGMENT | Restored after review: `scripts/release.sh` holds production smoke checks that no `package.json` script or workflow runs. |
 | `.codex/skills/ui-regression-scanner` | RESTATES | Restored after review (its `scripts/run_ui_scan.sh` is executable code and is never deleted by this audit). The prose still restates `npm run ui:scan`. |
 | `.codex/skills/content-cluster-publisher` | RESTATES | Restored after review (script is executable code). The prose still restates `scripts/verify-topic-clusters.mjs`. |
-| `.codex/skills/skill-router` | RESTATES | Deleted. Reads an index at a path that does not exist here. |
+| `.codex/skills/skill-router` | RESTATES | Restored unchanged after review (scope guard: executable skill material is not deleted). It reads an index outside the repo; follow-up for Max in `gemini-response.md`. |
 | `.codex/skills/geo-seo-auditor` | part RESTATES, part JUDGMENT | Rewritten to the severity scale and files to inspect. |
 | `.codex/skills/geo-seo-implementer` | part RESTATES, part JUDGMENT | Rewritten; dropped the validate commands (CI), the deleted-`atelier` history, the absolute path. |
 | `.codex/skills/gsc-validation-runbook` | JUDGMENT | Kept; absolute path made repo-relative. |
