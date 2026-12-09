@@ -5,25 +5,8 @@ description: Use when implementing or updating GEO/SEO in this repo; updates met
 
 # GEO SEO Implementer
 
-Use this for code changes that affect discoverability, schema, canonicalization, and GEO signals.
+1. Inspect affected routes in `nextjs/app/**` and SEO helpers in `nextjs/lib/seo/**`; reuse the existing helpers for metadata and canonicals.
+2. Update `nextjs/public/llms.txt` when a route is added or removed.
+3. Record status in `GEO_SEO_TODO.md` with concrete checkboxes and a date.
 
-## Workflow
-
-1. Inspect affected routes in `nextjs/app/**` and SEO helpers in `nextjs/lib/seo/**`.
-2. Implement metadata + canonical updates using existing helpers.
-3. Ensure structured data remains consistent (`WebPage`, `Person`, `ProfessionalService`, `FAQPage` where appropriate).
-4. Update crawl surfaces: `nextjs/app/sitemap.ts`, `nextjs/app/robots.ts`, `nextjs/public/llms.txt` when needed.
-5. Sync status in `/Users/maxpetrusenko/Desktop/Projects/maxpetrusenko.com/GEO_SEO_TODO.md` with concrete checkboxes and date.
-6. Validate with:
-   - `npm run lint`
-   - `npm run verify:predeploy`
-
-## Repo Guardrails
-
-- Work in `nextjs/` for live site behavior.
-- Never edit subdomain code in `mindfold/` unless explicitly requested. (`atelier/` was deleted 2026-09-14 along with its hostname and Cloudflare Pages project; there is no atelier surface in this repo any more.)
-- Prefer visible factual content; avoid hidden keyword blocks.
-
-## Quick Commands
-
-Use `scripts/geo_sync_check.sh` for a fast consistency check before final validation.
+Prefer visible factual content; avoid hidden keyword blocks. `scripts/geo_sync_check.sh` is a quick consistency check.

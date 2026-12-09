@@ -82,6 +82,11 @@
       "mcp__supabaseOfficial*",
       "mcp__playwright__browser*"
     ],
+    "ask": [
+      "Edit(mindfold/**)",
+      "Write(mindfold/**)",
+      "MultiEdit(mindfold/**)"
+    ],
     "deny": []
   },
   "model": "opus",

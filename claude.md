@@ -1,1 +1,0 @@
-/Users/maxpetrusenko/Desktop/AGENTS.md
