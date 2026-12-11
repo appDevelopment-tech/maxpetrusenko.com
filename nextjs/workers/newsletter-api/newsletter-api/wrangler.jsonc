@@ -18,7 +18,9 @@
 	},
 	"vars": {
 		"RESEND_AUDIENCE_ID": "6da7e1c7-6fe5-446d-b306-00a52f5b9d07",
-		"CI_PORTAL_CONFIG_ID": "bpc_1Ue7B6GR8ZpP3RhozQD3cU8Z"
+		"CI_PORTAL_CONFIG_ID": "bpc_1Ue7B6GR8ZpP3RhozQD3cU8Z",
+		// Live Stripe coupon behind the first-timer "next class free" codes: 100% off, once, class product only (promo2.ts).
+		"CI_NEXT_CLASS_COUPON_ID": "ci-next-class-free"
 	},
 	"ratelimits": [
 		{ "name": "SUBSCRIBE_LIMITER", "namespace_id": "48210", "simple": { "limit": 10, "period": 60 } },

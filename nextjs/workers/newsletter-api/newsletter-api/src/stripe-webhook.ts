@@ -8,7 +8,7 @@ import type { Env } from './index';
 import { fetchSession, findSessionIdByPaymentIntent, StripeUnavailableError } from './stripe';
 import { sendTicketEmail } from './ticket-email';
 import { qrSvg } from './qr';
-import { checkinUrl, ensureTicket, markTicketRefunded, type StripeSession } from './tickets';
+import { checkinUrl, ensureTicket, isSettled, markTicketRefunded, type StripeSession } from './tickets';
 import { SUPPORT_EMAIL } from './checkin';
 import { handleMembershipEvent } from './membership';
 
@@ -136,7 +136,7 @@ export async function handleTicketLookup(request: Request, env: Env, corsHeaders
 		return Response.json({ ok: false, error: 'Stripe unavailable' }, { status: 502, headers: corsHeaders });
 	}
 	if (!session) return Response.json({ ok: false, error: 'Unknown session' }, { status: 404, headers: corsHeaders });
-	if (session.payment_status !== 'paid') {
+	if (!isSettled(session)) {
 		return Response.json({ ok: false, paid: false }, { status: 402, headers: corsHeaders });
 	}
 	try {

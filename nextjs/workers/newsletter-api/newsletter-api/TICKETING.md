@@ -100,3 +100,19 @@ Spending a credit: the oldest current-period credit with no `memburn` key is cla
 ## Refunds and disputes (single tickets)
 
 Ticket creation writes `tpay:<payment_intent>` -> ticket id. `charge.refunded` (full refund only) and `charge.dispute.created` mark the ticket `refunded_at` / `refund_reason`. Tickets created before the index are found through Stripe (checkout session for the payment intent). A refunded ticket is denied at check-in, in the ticket lookup and on the success page with `error: ticket_refunded` and the support email. Restoring is manual.
+
+## First-timer promo: next class free (promo2)
+
+Rule (Max, 2026-12-10): a buyer who has never paid for a CI class, and was never a member, gets ONE single-use code for 100% off their next class ticket after the class they bought has ended (9 PM ET). The code expires 30 days after issue. One per person, ever. It cannot be used on a membership, jam or combo.
+
+Stripe (live): coupon `ci-next-class-free` (100% off, `duration=once`, `applies_to` product `prod_VMbwfbHnJbmsqh`, the class product, so $20 and day-of $30 both match; jam and combo sit on other products and memberships take no codes). Each person gets a promotion code `CI-NEXT-XXXXXX` on it with `max_redemptions=1` and `expires_at = issue + 30 days`, created with `Idempotency-Key ci-promo2-<hash>`. The var `CI_NEXT_CLASS_COUPON_ID` names the coupon. The code is not tied to a Stripe customer: guest checkouts have none, so a customer restriction would reject the first-timer. Single use is what protects it.
+
+`POST /api/ci/promo2-run` (admin Bearer): body `{dry_run?, date?, luma_paid?, luma_buyers?}`. dry_run defaults to true. It works on the class that ended in the last 48 hours (or `date`). Eligible: a paid class or combo ticket (amount > 0, not refunded) whose email has no other paid class ticket on another date, no membership (`mememail:`), no paid CI class session on the Stripe account for that email, and no paid Luma ticket (`luma_paid`, from the mini job; `luma_buyers` adds the Luma buyers of this class, since Luma drop-ins never reach KV). A free ticket (a redeemed code) never triggers a code. If any lookup fails (Stripe, or a ticket history larger than 700) nothing is issued for that person this run. The response lists `deliveries` (codes still to send: name, phone, code, expiry), `void_luma` (Luma twins to delete after a Stripe redemption) and `skipped` counts.
+
+`POST /api/ci/promo2-ack` (admin Bearer): `{hash, queued?, delivered?, delivery_failed?, luma?: {event_api_id, coupon_api_id}, luma_redeemed?}`. `luma_redeemed` turns the Stripe code off, so a code is used once across both sites.
+
+KV (binding `TICKETS`): `promo2:<sha256(normalized email)>` record (code, class_date, issued_at, expires_at, queued_at, delivered_at, luma twin, redeemed/voided), `promo2p:<last 10 phone digits>` -> hash, so a second email with the same phone gets nothing.
+
+A 100%-off Checkout Session settles with `payment_status` `paid` or `no_payment_required` and `amount_total` 0; `isSettled` (tickets.ts) accepts both, so the free ticket and its email are created like any other.
+
+Delivery: the Saturday 10:00 AM ET job `com.max.ci-promo2-run` on the mini (`~/.local/bin/ci-promo2-run.py`) calls the endpoint, queues one WhatsApp DM per code through the sender (quiet hours, caps and review gate apply), creates the Luma twin on the next class event, and acks. Email is a draft template (`promo2Email`) that is never sent unless `CI_PROMO2_EMAIL_SEND=on`, which needs Max's approval of the wording.
