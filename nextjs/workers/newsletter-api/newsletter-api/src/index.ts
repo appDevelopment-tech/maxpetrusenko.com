@@ -14,6 +14,7 @@ import { addContact, lookupContact, resendCode, startSignup, verifyCode } from '
 import { monthlyRun } from './monthly';
 import { bfRun } from './bf';
 import { reminderRun } from './reminder';
+import { promo2Ack, promo2Run } from './promo2';
 import { handleCheckinLink, handleMemberCheckin as handleSelfCheckin, handleTicketCheckin, handleTicketLookup as handleTicketStatus } from './checkin';
 import { handleMemberCheckin, handleMemberList, handleMembershipCheckout, handleMembershipPortal, handleMembershipSession } from './membership';
 import { handleUnsubscribe } from './unsub';
@@ -79,6 +80,10 @@ export interface Env {
 	TWILIO_VERIFY_SID?: string;
 	// Stripe coupon id for the monthly personal 20% codes (percent_off 20, duration once).
 	CI_MONTHLY_COUPON_ID?: string;
+	// Stripe coupon behind the first-timer "next class free" codes (percent_off 100, once, class product only).
+	CI_NEXT_CLASS_COUPON_ID?: string;
+	// "on" lets promo2 send its DRAFT email. Unset = never. Needs Max's approval of the wording.
+	CI_PROMO2_EMAIL_SEND?: string;
 	// Keys the hash of an emailed one-time code (HMAC-SHA256); never leaves the Worker.
 	CI_CONFIRM_SECRET?: string;
 	// Cloudflare rate limit binding (wrangler.jsonc `ratelimits`): 10 per IP per 60s.
@@ -512,6 +517,19 @@ export default {
 				body = await request.json();
 			} catch {}
 			const result = await reminderRun(env, body);
+			return Response.json(result, { status: result.ok ? 200 : 409, headers: corsHeaders });
+		}
+
+		// POST /api/ci/promo2-run and /api/ci/promo2-ack: first-timer "next class free" codes. Admin only; see promo2.ts.
+		if ((url.pathname === '/api/ci/promo2-run' || url.pathname === '/api/ci/promo2-ack') && request.method === 'POST') {
+			if (!isAdmin(request, env)) {
+				return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401, headers: corsHeaders });
+			}
+			let body: unknown = null;
+			try {
+				body = await request.json();
+			} catch {}
+			const result = url.pathname === '/api/ci/promo2-run' ? await promo2Run(env, body) : await promo2Ack(env, body);
 			return Response.json(result, { status: result.ok ? 200 : 409, headers: corsHeaders });
 		}
 

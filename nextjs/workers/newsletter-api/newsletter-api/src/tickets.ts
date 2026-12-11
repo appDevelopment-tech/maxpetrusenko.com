@@ -100,6 +100,14 @@ export async function listTicketIdsForDate(env: Env, date: string): Promise<stri
 	return ids;
 }
 
+/**
+ * A Checkout Session that settled: paid, or a 100%-off one (a redeemed first-timer code) that
+ * Stripe may report as no_payment_required with a total of exactly 0. Anything else is not ticketed.
+ */
+export function isSettled(session: StripeSession): boolean {
+	return session.payment_status === 'paid' || (session.payment_status === 'no_payment_required' && session.amount_total === 0);
+}
+
 export type CreateResult = { ticket: Ticket; created: boolean } | { skip: string };
 
 /**
@@ -109,7 +117,7 @@ export type CreateResult = { ticket: Ticket; created: boolean } | { skip: string
  */
 export async function ensureTicket(env: Env, session: StripeSession, now = new Date()): Promise<CreateResult> {
 	if (!env.TICKETS || !env.TICKET_SECRET) throw new Error('tickets not configured');
-	if (session.payment_status !== 'paid') return { skip: 'not paid' };
+	if (!isSettled(session)) return { skip: 'not paid' };
 	const eventDate = session.metadata?.class_date;
 	if (!eventDate || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return { skip: 'no class_date metadata' };
 	// The Stripe account is shared with other products: only tickets we created in

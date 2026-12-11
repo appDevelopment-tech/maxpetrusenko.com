@@ -315,3 +315,85 @@ export async function createPortalSession(
 	if (!payload?.url) return { error: 'Stripe did not return a portal URL' };
 	return { url: payload.url };
 }
+
+// ---------------------------------------------------------------- next-class promo (promo2)
+
+export const NEXT_CLASS_TTL_SECONDS = 30 * 24 * 60 * 60;
+export const CLASS_PRODUCT_ID = 'prod_VMbwfbHnJbmsqh';
+
+/**
+ * Body of the one shared Stripe coupon behind every "next class free" code: 100% off, once,
+ * valid only on the class product (so jam, combo and anything else on the account never match).
+ * Memberships cannot use it either: their checkout takes no promotion codes.
+ */
+export function nextClassCouponBody(productId = CLASS_PRODUCT_ID): URLSearchParams {
+	const body = new URLSearchParams();
+	body.set('percent_off', '100');
+	body.set('duration', 'once');
+	body.set('name', 'CI first-timer: next class free');
+	body.set('applies_to[products][0]', productId);
+	return body;
+}
+
+export interface PromoInfo { id: string; active: boolean; timesRedeemed: number; maxRedemptions: number | null; expiresAt: number | null }
+
+/** A promotion code we minted, by code. null = no such code; 'error' = Stripe could not be asked. */
+export async function lookupPromotionCode(secretKey: string, code: string): Promise<PromoInfo | null | 'error'> {
+	try {
+		const response = await fetch(`${STRIPE_API}/promotion_codes?${new URLSearchParams({ code, limit: '1' }).toString()}`, {
+			headers: { Authorization: `Bearer ${secretKey}`, 'Stripe-Version': STRIPE_PROMO_VERSION },
+		});
+		if (!response.ok) return 'error';
+		const payload = (await response.json().catch(() => null)) as { data?: Array<{ id: string; active?: boolean; times_redeemed?: number; max_redemptions?: number | null; expires_at?: number | null }> } | null;
+		const p = payload?.data?.[0];
+		if (!p) return null;
+		return { id: p.id, active: p.active !== false, timesRedeemed: p.times_redeemed ?? 0, maxRedemptions: p.max_redemptions ?? null, expiresAt: p.expires_at ?? null };
+	} catch {
+		return 'error';
+	}
+}
+
+/** Turns a promotion code off (Stripe cannot delete one). Used when the Luma twin was redeemed first. */
+export async function deactivatePromotionCode(secretKey: string, promoId: string): Promise<boolean> {
+	try {
+		const response = await fetch(`${STRIPE_API}/promotion_codes/${encodeURIComponent(promoId)}`, {
+			method: 'POST',
+			headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Version': STRIPE_PROMO_VERSION },
+			body: 'active=false',
+		});
+		return response.ok;
+	} catch {
+		return false;
+	}
+}
+
+export interface PaidSessionLite { id: string; created: number; amountTotal: number; classDate: string | null; isClass: boolean }
+
+/**
+ * Paid Checkout Sessions on this Stripe account for a buyer's email, as "did they ever pay for a CI class".
+ * A session counts as a class when its metadata says product ci-class/ci-combo or, for sessions older than
+ * this Worker (payment links), when a line item is on the class product. null = Stripe could not answer
+ * (callers fail closed: no code is issued on a guess).
+ */
+export async function listPaidSessionsByEmail(secretKey: string, email: string): Promise<PaidSessionLite[] | null> {
+	try {
+		const query = new URLSearchParams({ limit: '100' });
+		query.set('customer_details[email]', email);
+		query.append('expand[]', 'data.line_items');
+		const response = await fetch(`${STRIPE_API}/checkout/sessions?${query.toString()}`, { headers: { Authorization: `Bearer ${secretKey}` } });
+		if (!response.ok) return null;
+		const payload = (await response.json().catch(() => null)) as { data?: Array<any> } | null;
+		if (!payload || !Array.isArray(payload.data)) return null;
+		const out: PaidSessionLite[] = [];
+		for (const s of payload.data) {
+			if (s.payment_status !== 'paid' || !(s.amount_total > 0)) continue;
+			const product = s.metadata?.product ?? '';
+			const metaClass = /^ci-(class|combo)$/.test(product);
+			const lineClass = Array.isArray(s.line_items?.data) && s.line_items.data.some((li: any) => (li?.price?.product ?? '') === CLASS_PRODUCT_ID);
+			out.push({ id: s.id, created: s.created ?? 0, amountTotal: s.amount_total, classDate: s.metadata?.class_date ?? null, isClass: metaClass || lineClass });
+		}
+		return out;
+	} catch {
+		return null;
+	}
+}
