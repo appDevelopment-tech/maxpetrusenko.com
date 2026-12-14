@@ -5,6 +5,7 @@ import { generateBreadcrumbSchema, generateWebPageSchema } from "@/lib/seo/struc
 import { absoluteUrl, generateMetadata as buildMetadata } from "@/lib/seo/metadata";
 import { FLAG, isSiteFlagOn } from "@/lib/seo/flags";
 import { hubLinks, hubPages } from "@/lib/seo/hubs";
+import { localPages } from "@/lib/seo/local-pages";
 
 const hub = hubPages[0];
 
@@ -48,6 +49,20 @@ export default function Page() {
             </li>
           ))}
         </ul>
+        {isSiteFlagOn(FLAG.local) && (
+          <section className="mt-12">
+            <h2 className="font-serif text-xl font-semibold text-[var(--ink)]">In Miami and South Florida</h2>
+            <ul className="mt-3 space-y-1">
+              {localPages.map((p) => (
+                <li key={p.slug}>
+                  <Link className="text-[var(--accent-tech)] underline" href={p.path}>
+                    {p.h1}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <p className="mt-10 text-[var(--ink-soft)]">
           Looking for write-ups instead? Browse the <Link className="text-[var(--accent-tech)] underline" href="/blog/topics">blog topics</Link>.
         </p>
