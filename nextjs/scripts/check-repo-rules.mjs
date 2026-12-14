@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const nextRoot = path.resolve(here, "..");
 const repoRoot = path.resolve(nextRoot, "..");
 
-const COPY_MODULES = ["buyer-pages.ts", "comparison-pages.ts", "hubs.ts", "home-faq.ts"];
+const COPY_MODULES = ["buyer-pages.ts", "comparison-pages.ts", "local-pages.ts", "hubs.ts", "home-faq.ts"];
 const CONVENTIONAL = /^(feat|fix|refactor|build|ci|chore|docs|style|perf|test|content|seo|medium)(\([^)]+\))?!?: \S/;
 
 // String-aware comment stripper: removes /* */ and // comments (whole-line and trailing) but leaves string
