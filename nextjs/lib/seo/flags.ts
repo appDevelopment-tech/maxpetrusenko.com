@@ -9,6 +9,7 @@ import {
 } from "@/lib/seo/seo-flags";
 import { seoPageVariants, type SeoPageVariant } from "@/lib/seo/variants";
 import { strikingVariants, type StrikingVariant } from "@/lib/seo/h001-variants";
+import { minedQuestions, type MinedQuestion } from "@/lib/seo/h018-variants";
 
 const config = flagsFile as SeoFlagsFile;
 
@@ -28,6 +29,7 @@ export const FLAG = {
   faq: "seo_h015_open_faq",
   links: "seo_h022_internal_links",
   striking: "seo_h001",
+  mined: "seo_h018",
 } as const;
 
 export function isSiteFlagOn(flagKey: string): boolean {
@@ -36,6 +38,7 @@ export function isSiteFlagOn(flagKey: string): boolean {
 
 function eligible(flagKey: string, path: string): boolean {
   if (flagKey === FLAG.striking) return path in strikingVariants;
+  if (flagKey === FLAG.mined) return path in minedQuestions;
   const entry = seoPageVariants[path];
   if (!entry) return false;
   return flagKey !== FLAG.faq || entry.hasFaq === true;
@@ -90,4 +93,11 @@ export function strikingFor(path: string): StrikingVariant | null {
 /** H001: first paragraph. Control returns the page's current text. */
 export function seoStrikingLead(path: string, current: string): string {
   return strikingFor(path)?.lead ?? current;
+}
+
+/** H018: mined question section for this path, or null when the page is control. */
+export function minedFor(path: string): MinedQuestion | null {
+  const normalized = normalizePath(path);
+  const arm: SeoArm = assignArm(config, FLAG.mined, normalized, eligible(FLAG.mined, normalized));
+  return arm === "variant" ? minedQuestions[normalized] : null;
 }

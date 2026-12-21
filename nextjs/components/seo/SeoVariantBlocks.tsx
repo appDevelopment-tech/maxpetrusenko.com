@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FLAG, strikingFor, variantFor } from "@/lib/seo/flags";
+import { FLAG, minedFor, strikingFor, variantFor } from "@/lib/seo/flags";
 
 /** H014: answer-first block directly under the H1. Renders nothing on control. */
 export function SeoTldr({ path }: { path: string }) {
@@ -48,6 +48,19 @@ export function SeoStrikingSection({ path }: { path: string }) {
     <section data-seo-block="striking-distance" style={{ maxWidth: 900, margin: "24px auto 8px" }}>
       <h2>{variant.h2}</h2>
       <p>{variant.body}</p>
+    </section>
+  );
+}
+
+/** H018: question-style H2 mined from GSC queries. Renders nothing on control. */
+export function SeoMinedSection({ path }: { path: string }) {
+  const variant = minedFor(path);
+  if (!variant) return null;
+
+  return (
+    <section data-seo-block="mined-question" style={{ maxWidth: 900, margin: "24px auto 8px" }}>
+      <h2>{variant.h2}</h2>
+      <p>{variant.answer}</p>
     </section>
   );
 }

@@ -86,3 +86,19 @@ test("H001 arm reaches analytics and does not overlap H003/H013 variants", async
     if (strikingFor(p)) assert.ok(!seoPageVariants[p], `${p}: H001 variant overlaps H003/H013 map`);
   }
 });
+
+test("H018 mined questions: fields filled, no dashes, no overlap with H001, both arms appear", async () => {
+  const { minedQuestions } = await import("./h018-variants.ts");
+  const { strikingVariants } = await import("./h001-variants.ts");
+  const { assignArm } = await import("./seo-flags.ts");
+  const cfg = JSON.parse(fs.readFileSync(new URL("../../seo-flags.json", import.meta.url), "utf8"));
+  assert.equal(cfg.flags.seo_h018.scope, "page");
+  for (const [route, v] of Object.entries(minedQuestions)) {
+    for (const f of ["query", "h2", "answer"]) assert.ok(v[f].trim().length > 5, `${route}.${f}`);
+    assert.ok(!/[–—]/.test(JSON.stringify(v)), `${route}: dash`);
+    assert.ok(!(route in strikingVariants), `${route}: overlaps H001`);
+  }
+  const arms = Object.keys(minedQuestions).map((p) => assignArm(cfg, "seo_h018", p));
+  assert.ok(arms.includes("variant") && arms.includes("control"), arms.join());
+  assert.equal(assignArm(cfg, "seo_h018", "/", true), "control");
+});
