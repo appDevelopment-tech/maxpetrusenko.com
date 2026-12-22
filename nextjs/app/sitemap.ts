@@ -11,6 +11,7 @@ import { buyerPages } from "@/lib/seo/buyer-pages";
 import { hubPages } from "@/lib/seo/hubs";
 import { comparisonPages } from "@/lib/seo/comparison-pages";
 import { localPages } from "@/lib/seo/local-pages";
+import { entityPages } from "@/lib/seo/entity-pages";
 
 function getValidDate(value?: string | null): Date | null {
   if (!value) return null;
@@ -489,6 +490,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${baseUrl}${page.path}`,
         lastModified: await getRouteLastModified(appDir, page.path, fallbackLastModified, [
           path.join(process.cwd(), "lib", "seo", "local-pages.ts"),
+        ]),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      });
+    }
+  }
+
+  // seo-p1-2026-11 H020: facts, founder, and help pages exist only while the flag is on.
+  if (isSiteFlagOn(FLAG.entity)) {
+    for (const page of entityPages) {
+      staticPages.push({
+        url: `${baseUrl}${page.path}`,
+        lastModified: await getRouteLastModified(appDir, page.path, fallbackLastModified, [
+          path.join(process.cwd(), "lib", "seo", "entity-pages.ts"),
         ]),
         changeFrequency: "monthly",
         priority: 0.7,
