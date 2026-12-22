@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FLAG, minedFor, strikingFor, variantFor } from "@/lib/seo/flags";
+import { FLAG, minedFor, preferredSourceOn, strikingFor, variantFor } from "@/lib/seo/flags";
 
 /** H014: answer-first block directly under the H1. Renders nothing on control. */
 export function SeoTldr({ path }: { path: string }) {
@@ -62,5 +62,21 @@ export function SeoMinedSection({ path }: { path: string }) {
       <h2>{variant.h2}</h2>
       <p>{variant.answer}</p>
     </section>
+  );
+}
+
+const PREFERRED_SOURCE_URL = "https://www.google.com/preferences/source?q=maxpetrusenko.com";
+
+/** H023: Google Preferred Sources button. Renders nothing on control. */
+export function SeoPreferredSource({ path }: { path: string }) {
+  if (!preferredSourceOn(path)) return null;
+
+  return (
+    <p data-seo-block="preferred-source" style={{ maxWidth: 900, margin: "0 auto 24px" }}>
+      <a href={PREFERRED_SOURCE_URL} target="_blank" rel="noopener">
+        Add maxpetrusenko.com as a preferred source on Google
+      </a>
+      {" "}to see my new posts more often in Top Stories.
+    </p>
   );
 }

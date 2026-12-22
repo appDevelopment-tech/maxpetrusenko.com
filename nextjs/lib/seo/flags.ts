@@ -30,6 +30,7 @@ export const FLAG = {
   links: "seo_h022_internal_links",
   striking: "seo_h001",
   mined: "seo_h018",
+  preferred: "seo_h023",
 } as const;
 
 export function isSiteFlagOn(flagKey: string): boolean {
@@ -39,6 +40,7 @@ export function isSiteFlagOn(flagKey: string): boolean {
 function eligible(flagKey: string, path: string): boolean {
   if (flagKey === FLAG.striking) return path in strikingVariants;
   if (flagKey === FLAG.mined) return path in minedQuestions;
+  if (flagKey === FLAG.preferred) return /^\/blog\/[^/]+$/.test(path) && !path.startsWith("/blog/tag") && !path.startsWith("/blog/topics");
   const entry = seoPageVariants[path];
   if (!entry) return false;
   return flagKey !== FLAG.faq || entry.hasFaq === true;
@@ -100,4 +102,10 @@ export function minedFor(path: string): MinedQuestion | null {
   const normalized = normalizePath(path);
   const arm: SeoArm = assignArm(config, FLAG.mined, normalized, eligible(FLAG.mined, normalized));
   return arm === "variant" ? minedQuestions[normalized] : null;
+}
+
+/** H023: true when this blog post shows the Google Preferred Sources button. Control is false. */
+export function preferredSourceOn(path: string): boolean {
+  const normalized = normalizePath(path);
+  return assignArm(config, FLAG.preferred, normalized, eligible(FLAG.preferred, normalized)) === "variant";
 }

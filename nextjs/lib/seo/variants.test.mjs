@@ -102,3 +102,14 @@ test("H018 mined questions: fields filled, no dashes, no overlap with H001, both
   assert.ok(arms.includes("variant") && arms.includes("control"), arms.join());
   assert.equal(assignArm(cfg, "seo_h018", "/", true), "control");
 });
+
+test("H023 preferred source flag: page scope, blog posts only, homepage control", async () => {
+  const { assignArm } = await import("./seo-flags.ts");
+  const cfg = JSON.parse(fs.readFileSync(new URL("../../seo-flags.json", import.meta.url), "utf8"));
+  assert.equal(cfg.flags.seo_h023.scope, "page");
+  const paths = Array.from({ length: 20 }, (_, i) => `/blog/sample-post-${i}`);
+  const arms = paths.map((p) => assignArm(cfg, "seo_h023", p, true));
+  assert.ok(arms.includes("variant") && arms.includes("control"), arms.join());
+  assert.equal(assignArm(cfg, "seo_h023", "/", true), "control");
+  assert.equal(assignArm(cfg, "seo_h023", "/blog", false), "control");
+});

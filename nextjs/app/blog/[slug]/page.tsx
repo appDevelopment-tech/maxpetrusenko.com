@@ -16,7 +16,7 @@ import { sanitizeMediumHtml, estimateReadTimeMinutes } from "@/lib/api/medium";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { generateArticleSchema, generateBreadcrumbSchema } from "@/lib/seo/structured-data";
 import { seoH1, seoStrikingLead } from "@/lib/seo/flags";
-import { SeoMinedSection, SeoStrikingSection } from "@/components/seo/SeoVariantBlocks";
+import { SeoMinedSection, SeoPreferredSource, SeoStrikingSection } from "@/components/seo/SeoVariantBlocks";
 import type { Metadata } from "next";
 
 interface ArticlePageProps {
@@ -153,6 +153,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             />
           </div>
 
+          <SeoPreferredSource path={`/blog/${slug}`} />
           <SeoStrikingSection path={`/blog/${slug}`} />
           <SeoMinedSection path={`/blog/${slug}`} />
 
