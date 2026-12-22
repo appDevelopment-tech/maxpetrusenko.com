@@ -15,6 +15,7 @@
     "seo_h015_open_faq": { "scope": "page", "enabled": true, "split": 0.5 },
     "seo_h022_internal_links": { "scope": "page", "enabled": true, "split": 0.5 },
     "seo_h001": { "scope": "page", "enabled": true, "split": 0.5 },
-    "seo_h018": { "scope": "page", "enabled": true, "split": 0.5 }
+    "seo_h018": { "scope": "page", "enabled": true, "split": 0.5 },
+    "seo_h023": { "scope": "page", "enabled": true, "split": 0.5 }
   }
 }
