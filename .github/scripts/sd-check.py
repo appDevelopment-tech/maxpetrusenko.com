@@ -633,9 +633,17 @@ def _segment_bounded(token: str) -> "re.Pattern[str]":
     `https://example.com/x` and in `www.example.com`, but not in
     `notexample.com`; `0000000` fires in `/users/0000000/` but not inside the
     SKU `10000000`.
+
+    An ALL-CAPS token is matched case-SENSITIVELY.  It is written that way as a
+    placeholder, and a case-insensitive match collides with ordinary vocabulary
+    in other languages: the Spanish word "todo" ("all/everything") inside a
+    translated FAQ answer fired a hard E-band `placeholder-text` error, and the
+    error band is the one place a false positive cannot be absorbed.  Mixed-case
+    tokens (`lorem`, `Replace with`, `example.com`) keep IGNORECASE.
     """
+    flags = 0 if token.isupper() else re.IGNORECASE
     return re.compile(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(token),
-                      re.IGNORECASE)
+                      flags)
 
 
 PLACEHOLDER_RES: "tuple[tuple[str, re.Pattern[str]], ...]" = tuple(
