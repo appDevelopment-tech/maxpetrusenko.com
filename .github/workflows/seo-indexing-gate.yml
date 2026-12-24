@@ -37,6 +37,7 @@ on:
       - '.github/scripts/web-seo-check.py'
       - '.github/scripts/sd-check.py'
       - '.github/scripts/sd-policy.toml'
+      - '.github/scripts/sd-required.toml'
       - '.github/scripts/sd-gate.toml'
       - '.github/scripts/schema-org-types.txt'
       - '.github/workflows/seo-indexing-gate.yml'
@@ -224,6 +225,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12' # sd-check asserts >= 3.11 (tomllib) and exits 2 below it
+
       - name: Run SEO indexing gate (live mode)
         run: |
           python3 .github/scripts/web-seo-check.py \
@@ -232,3 +238,22 @@ jobs:
             --max 60 \
             --json /tmp/seo-live-report.json
         # serial crawl + 503 retry (Cloudflare rate-limit safe)
+
+      - name: Validate structured data (live mode, post-deploy signal)
+        run: |
+          python3 .github/scripts/sd-check.py \
+            --url ${{ env.SITE_URL }} \
+            --json /tmp/sd-live-report.json
+        # NOTE: live mode in sd-check 1.6.0 does not fetch yet (records 0 routes,
+        # exits 0); kept wired to match tantraStudio so it activates as soon as
+        # the fetch path lands.
+
+      - name: Upload live reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-live-reports
+          path: |
+            /tmp/seo-live-report.json
+            /tmp/sd-live-report.json
+          if-no-files-found: ignore
