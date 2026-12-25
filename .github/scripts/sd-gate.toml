@@ -8,7 +8,7 @@
 # DIRECTORY OF THIS FILE (`.github/scripts/`), not the repo root. Hence the
 # `../../` prefixes. Verified against sd-check 1.5.0 (sha256
 # 3f8020499dfae2450768f3734a5927590a985bb030a05f3cbb9e3da01cb3a7ca, vendored; sd-policy.toml
-# 9c56ba5e78673294ea054d0a5b37e445892e3d71be9083f91f69e58d09ecfe64).  The baseline below was
+# 871099316ebd63f8b2df66ce1f8dbbcc4b50ef668cb8cc749c51462570915c8c).  The baseline below was
 # re-captured with this vendored 1.5.0 copy: 1.5.0 changed rules 8 and 16 and stopped hashing
 # `required_present`, so the pre-1.5.0 baseline mass-flagged every route on shape-digest.
 #
