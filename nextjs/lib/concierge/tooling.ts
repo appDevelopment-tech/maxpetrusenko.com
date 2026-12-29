@@ -11,8 +11,6 @@ import type {
   ConciergeToolBlock,
 } from "./types";
 
-const STUDIO_URL = "https://tantrastudio.app";
-
 const SOMATIC_INTENTION_OPTIONS = [
   {
     id: "nervous-system",
@@ -361,16 +359,6 @@ function buildLauncherCards(): ConciergeToolBlock {
         buttonLabel: "Read practice note",
       },
       {
-        id: "open-studio",
-        title: "Open studio",
-        href: STUDIO_URL,
-        imageSrc: "/images/DSC05764.jpg",
-        imageAlt: "Studio background portrait",
-        eyebrow: "Studio",
-        description: "Go straight to the studio surface.",
-        buttonLabel: "Open studio",
-      },
-      {
         id: "open-writing",
         title: "Read writing",
         href: "/blog",
@@ -616,16 +604,6 @@ export function buildConciergeToolBlocks(params: {
       title: "Somatic practice paths",
       description: "Read context or prepare a private future-fit handoff. Private sessions are paused for now.",
       cards: [
-        {
-          id: "studio",
-          title: "Studio",
-          href: STUDIO_URL,
-          imageSrc: "/images/DSC05871.jpg",
-          imageAlt: "Studio practice path",
-          eyebrow: "Direct path",
-          description: "Open the studio surface.",
-          buttonLabel: "Open studio",
-        },
         {
           id: "somatic-guide",
           title: "What to expect",
